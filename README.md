@@ -11,9 +11,11 @@ Setiap pengambilan disimpan sebagai `trending_YYYY-MM-DD.csv` (±200 video per h
 | Path | Isi |
 |---|---|
 | `Kanban_Trending_YouTube.pdf` | Kanban board proyek (20 tugas, Backlog → Done) |
+| `kanban/buat_kanban.py` | Generator PDF Kanban; ubah isi kartu di file ini lalu jalankan ulang |
 | `Rumusan_Masalah.md` | Pertanyaan penelitian, tujuan, batasan, dan manfaat (#04) |
 | `Panduan_Pengumpulan_Data.md` | Panduan lengkap pengumpulan data (API key, script, jadwal, Coolify, dataset pendukung) |
-| `analisis/preprocessing_eda.py` | PySpark: cleaning, feature engineering, EDA, dan labeling populer (#10–#13) |
+| `analisis/preprocessing_eda.py` | PySpark: cleaning, feature engineering, EDA, dan labeling populer (#09–#13) |
+| `analisis/modeling.py` | Spark MLlib: training & evaluasi Random Forest dan Logistic Regression (#14–#15) |
 | `pengumpulan_data/ambil_trending.py` | Script pengambil data (hanya library bawaan Python 3) |
 | `pengumpulan_data/jalankan_harian.bat` | Pemanggil script untuk Windows Task Scheduler |
 | `Dockerfile` | Container untuk deploy di VPS (Coolify) + file server untuk mengunduh CSV |
@@ -34,9 +36,11 @@ Setelah data terkumpul, jalankan analisis (butuh Java 17+ dan `pip install pyspa
 
 ```bash
 python analisis/preprocessing_eda.py
+python analisis/modeling.py
 ```
 
-Output (tabel fitur per video, tabel EDA, dan grafik) tersimpan di `analisis/output/`.
+Output (data gabungan, tabel fitur per video, tabel EDA, hasil evaluasi model, feature importance, dan grafik) tersimpan di `analisis/output/`.
+CSV harian bisa diunduh dari file server VPS (lihat `Panduan_Pengumpulan_Data.md`) ke `pengumpulan_data/data/`.
 
 ## Kolom data
 

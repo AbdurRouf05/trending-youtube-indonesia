@@ -2,7 +2,8 @@
 Tahap #10–#13: cleaning, feature engineering, EDA, dan labeling popularitas dengan PySpark.
 
 Input : pengumpulan_data/data/trending_*.csv  (hasil harian ambil_trending.py)
-Output: analisis/output/fitur_video.csv       (satu baris per video, siap untuk training model #14)
+Output: analisis/output/data_gabungan.csv     (semua snapshot harian yang sudah bersih, #09)
+        analisis/output/fitur_video.csv       (satu baris per video, siap untuk training model #14)
         analisis/output/eda_*.csv             (tabel ringkasan EDA)
         analisis/output/grafik_*.png          (grafik EDA)
 
@@ -254,6 +255,11 @@ def main():
     path = os.path.join(OUTPUT, "fitur_video.csv")
     fitur.toPandas().to_csv(path, index=False, encoding="utf-8-sig")
     print(f"\nTabel fitur tersimpan: {path}")
+
+    # #09: semua snapshot harian yang sudah bersih dalam satu file (untuk diunggah ke storage bersama)
+    path = os.path.join(OUTPUT, "data_gabungan.csv")
+    df.drop("tag_list").toPandas().to_csv(path, index=False, encoding="utf-8-sig")
+    print(f"Data gabungan tersimpan: {path}")
     spark.stop()
 
 
