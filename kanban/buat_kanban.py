@@ -25,7 +25,7 @@ PDF = os.path.join(ROOT, "Kanban_Trending_YouTube.pdf")
 HAL_CARA = 2  # indeks halaman "Cara Membuat Kanban di Kertas" di PDF lama
 
 W, H = 11.69, 8.27
-TGL = "10 November 2026"
+TGL = "19 November 2026"
 WARNA = {"plan": "#FFF3A6", "data": "#C2E2FB", "prep": "#CBF1C6", "model": "#FFCADF", "lap": "#FFD9A6"}
 
 # (no, fase, judul, keterangan, pic_tgl, catatan, kolom)
@@ -36,41 +36,42 @@ K = [
     (4, "plan", "Rumusan masalah", "5 pertanyaan analisis + tujuan & batasan", "PIC: Adam · Tgl: 23 Okt", "Rumusan_Masalah.md", "done"),
     (5, "data", "Buat API key", "YouTube Data API v3 aktif & teruji", "PIC: Rouf · Tgl: 23 Okt", "", "done"),
     (6, "data", "Script ambil data trending", "Python + YouTube Data API, regionCode=ID", "PIC: Rouf · Tgl: 23 Okt", "CSV pertama: 193 video", "done"),
-    (7, "data", "Jadwal ambil data harian", "Otomatis tiap hari 12.00 WIB (Coolify VPS)", "PIC: Rouf · Tgl: ____", "18 file (23 Okt–9 Nov), tidak ada yang bolong", "doing"),
-    (8, "data", "Cari dataset pendukung", "Global YouTube Trending 2022–2025 (UIUC), ada data ID", "PIC: Rouf · Tgl: ____", "Unduh manual via browser (opsional)", "doing"),
-    (9, "data", "Simpan data ke storage", "Gabungkan file harian ke HDFS / Google Drive", "PIC: Rouf · Tgl: ____", "Sudah digabung; tinggal upload ke Drive", "doing"),
-    (10, "prep", "Cleaning data", "Hapus duplikat, format durasi, tanggal & tag", "PIC: Rafi · Tgl: 10 Nov", "3.463 baris bersih (18 hari)", "done"),
-    (11, "prep", "Feature engineering", "Jam upload, rasio like/view, panjang judul, jumlah tag", "PIC: Rafi · Tgl: 10 Nov", "2.651 video unik", "done"),
+    (7, "data", "Jadwal ambil data harian", "Otomatis tiap hari 12.00 WIB (Coolify VPS)", "PIC: Rouf · Tgl: 19 Nov", "28 file (23 Okt–19 Nov), tidak ada yang bolong", "done"),
+    (8, "data", "Cari dataset pendukung", "Trending Indonesia 2022 (Kaggle/tmtsmrsl) sebagai pembanding", "PIC: Rouf · Tgl: 19 Nov", "47.321 baris, perbandingan_2022.py", "done"),
+    (9, "data", "Simpan data ke storage", "Gabungkan file harian ke HDFS / Google Drive", "PIC: Rouf · Tgl: ____", "data_gabungan.csv siap; tinggal upload ke Drive", "doing"),
+    (10, "prep", "Cleaning data", "Hapus duplikat, format durasi, tanggal & tag", "PIC: Rafi · Tgl: 10 Nov", "5.432 baris bersih (28 hari)", "done"),
+    (11, "prep", "Feature engineering", "Jam upload, rasio like/view, panjang judul, jumlah tag", "PIC: Rafi · Tgl: 10 Nov", "4.081 video unik", "done"),
     (12, "prep", "EDA dengan PySpark", "Kategori terpopuler, jam upload terbaik, durasi", "PIC: Rafi · Tgl: 10 Nov", "6 tabel + 3 grafik", "done"),
-    (13, "model", "Labeling popularitas", "Populer = views ≥ persentil 75", "PIC: Akmal · Tgl: 10 Nov", "Batas 414.947 views", "done"),
+    (13, "model", "Labeling popularitas", "Populer = views ≥ persentil 75", "PIC: Akmal · Tgl: 10 Nov", "Batas 400.816 views", "done"),
     (14, "model", "Training model", "Random Forest / Logistic Regression di Spark MLlib", "PIC: Akmal · Tgl: 10 Nov", "analisis/modeling.py", "done"),
-    (15, "model", "Evaluasi model", "Akurasi, precision, recall, F1-score", "PIC: Akmal · Tgl: 10 Nov", "RF: akurasi 82%, AUC 0,85", "done"),
-    (16, "lap", "Dashboard visualisasi", "Looker Studio / Streamlit", "PIC: Iklimatul · Tgl: ____", "Data siap di analisis/output", "todo"),
-    (17, "lap", "Interpretasi hasil", "Simpulkan faktor penentu popularitas", "PIC: Adam · Tgl: ____", "Temuan awal di hal. 5", "todo"),
-    (18, "lap", "Laporan akhir", "Bab 1–5 + lampiran kode", "PIC: Iklimatul · Tgl: ____", "Bab 1–3 bisa mulai", "todo"),
-    (19, "lap", "Slide presentasi", "Maks. 10–12 slide", "PIC: Iklimatul · Tgl: ____", "", "backlog"),
-    (20, "lap", "Latihan & demo", "Gladi presentasi + demo dashboard", "PIC: Semua · Tgl: ____", "", "backlog"),
+    (15, "model", "Evaluasi model", "Akurasi, precision, recall, F1-score", "PIC: Akmal · Tgl: 10 Nov", "RF: akurasi 84%, AUC 0,90", "done"),
+    (16, "lap", "Dashboard visualisasi", "Streamlit + Plotly", "PIC: Iklimatul · Tgl: 19 Nov", "dashboard/app.py (7 tab)", "done"),
+    (17, "lap", "Interpretasi hasil", "Simpulkan faktor penentu popularitas", "PIC: Adam · Tgl: 19 Nov", "Interpretasi_Hasil.md", "done"),
+    (18, "lap", "Laporan akhir", "Bab 1–5 + lampiran kode", "PIC: Iklimatul · Tgl: 19 Nov", "laporan/*.docx; isi NIM", "done"),
+    (19, "lap", "Slide presentasi", "Maks. 10–12 slide", "PIC: Iklimatul · Tgl: 19 Nov", "presentasi/*.pdf + naskah", "done"),
+    (20, "lap", "Latihan & demo", "Gladi presentasi + demo dashboard", "PIC: Semua · Tgl: ____", "Latihan pakai naskah", "todo"),
 ]
 
 # Catatan progres di tabel halaman 2
 CAT = {
     4: "Selesai 23 Okt", 5: "Selesai 23 Okt", 6: "Selesai 23 Okt (193 video)",
-    7: "18 file, 23 Okt–9 Nov", 8: "Perlu unduh manual (opsional)",
-    9: "Digabung di data_gabungan.csv", 10: "Selesai 10 Nov", 11: "Selesai 10 Nov", 12: "Selesai 10 Nov",
-    13: "Selesai 10 Nov", 14: "Selesai 10 Nov", 15: "Selesai 10 Nov", 16: "Siap dikerjakan",
-    17: "Siap dikerjakan", 18: "Siap dikerjakan",
+    7: "28 file, 23 Okt–19 Nov", 8: "Indonesia 2022, selesai 19 Nov",
+    9: "Tinggal upload ke Drive", 10: "Diulang 19 Nov (28 hari)", 11: "Diulang 19 Nov", 12: "Diulang 19 Nov",
+    13: "Diulang 19 Nov", 14: "Diulang 19 Nov", 15: "Diulang 19 Nov", 16: "Selesai 19 Nov",
+    17: "Selesai 19 Nov", 18: "Selesai 19 Nov (isi NIM)", 19: "Selesai 19 Nov", 20: "Sebelum presentasi",
 }
-CATATAN_BAWAH = ("Catatan: data 23 Okt–9 Nov sudah terkumpul (18 dari ±21–28 hari). Kartu #10–#15 sudah dijalankan dengan data 18 hari; "
-                 "setelah pengambilan data selesai cukup jalankan ulang preprocessing_eda.py dan modeling.py.")
+CATATAN_BAWAH = ("Catatan: pengambilan data selesai 19 Nov (28 hari, 23 Okt–19 Nov, tanpa hari bolong); scheduled task di VPS boleh dihentikan. "
+                 "Semua analisis sudah dijalankan ulang dengan data 28 hari. Sisa: upload data_gabungan.csv ke Drive (#09), "
+                 "lengkapi NIM & identitas kampus di laporan, lalu latihan presentasi & demo dashboard (#20).")
 
 KET = ["Tentukan ketua dan bagi peran anggota", "Sepakati topik trending YouTube Indonesia", "Rumuskan judul proyek",
        "5 pertanyaan: kategori, jam upload, durasi/judul/tag, lama trending, prediksi populer",
        "Aktifkan YouTube Data API v3 di Google Cloud Console", "Python mengambil video trending (chart=mostPopular, regionCode=ID)",
-       "Jalankan script otomatis tiap hari 3–4 minggu", "Dataset trending YouTube publik sebagai pembanding/tambahan",
+       "Jalankan script otomatis tiap hari 3–4 minggu", "Dataset trending Indonesia 2022 sebagai pembanding",
        "Gabungkan seluruh data ke HDFS / Google Drive", "Hapus duplikat, ubah format durasi (ISO 8601), tanggal, tag",
        "Jam & hari upload, rasio like/view, panjang judul, jumlah tag, lama trending", "Statistik deskriptif dan grafik awal",
        "Tentukan kriteria \"populer\" (views di atas persentil 75)", "Random Forest / Logistic Regression di Spark MLlib",
-       "Akurasi, precision, recall, F1-score, feature importance", "Looker Studio atau Streamlit",
+       "Akurasi, precision, recall, F1-score, feature importance", "Streamlit + Plotly, filter kategori & tanggal",
        "Simpulkan faktor penentu popularitas video", "Bab 1–5 + lampiran kode", "10–12 slide", "Gladi presentasi dan demo dashboard"]
 BUKTI = ["Daftar nama & peran", "Topik tercatat", "Judul final", "Rumusan_Masalah.md", "API key berfungsi", "trending_2026-10-23.csv",
          "Kumpulan file harian", "Dataset terunduh", "Satu dataset terpusat", "Dataset bersih", "Tabel fitur", "Tabel EDA + grafik",
@@ -101,7 +102,7 @@ DETAIL_1 = [
         ("Isi", "5 pertanyaan: (1) kategori dominan; (2) jam/hari upload terbaik; (3) pengaruh durasi, judul, tag; "
                 "(4) cepat masuk & lama bertahan di trending; (5) bisakah populer diprediksi & faktor terpentingnya."),
         ("Cara jawab", "P1–P4 dijawab lewat EDA (#12); P5 lewat model Random Forest / Logistic Regression (#14–#15)."),
-        ("Jawaban", "Jawaban awal dari data 18 hari ada di hal. 5. Jawaban akhir ditulis di #17 dan Bab 4–5 laporan."),
+        ("Jawaban", "Jawaban akhir (data 28 hari) di Interpretasi_Hasil.md dan Bab 4–5 laporan."),
         ("Bukti", "Rumusan_Masalah.md. Selesai 23 Okt."),
     ]),
     (5, "data", "Buat API key", [
@@ -124,40 +125,74 @@ DETAIL_2 = [
         ("File", "analisis/preprocessing_eda.py, fungsi cleaning()."),
         ("Langkah", "Ubah tipe angka & tanggal; buang duplikat per (video, tanggal); durasi ISO 8601 → detik; "
                     "tag dipecah jadi daftar; baris tanpa views dibuang."),
-        ("Hasil", "3.463 baris snapshot dari 18 hari (23 Okt–9 Nov), ±192 video per hari."),
-        ("Bukti", "analisis/output/data_gabungan.csv. Selesai 10 Nov."),
+        ("Hasil", "5.432 baris snapshot dari 28 hari (23 Okt–19 Nov), ±194 video per hari."),
+        ("Bukti", "analisis/output/data_gabungan.csv. Diulang 19 Nov."),
     ]),
     (11, "prep", "Feature engineering", [
         ("Bentuk", "Satu baris per video (snapshot terakhir) + agregat selama trending."),
         ("Fitur", "Jam & hari upload (WIB), akhir pekan, durasi, panjang judul, jumlah kata & tag, panjang deskripsi, "
                   "HD, caption, jam sampai trending, lama trending, rank terbaik, rasio like/view & komentar/view."),
-        ("Bukti", "analisis/output/fitur_video.csv (2.651 video unik). Selesai 10 Nov."),
+        ("Bukti", "analisis/output/fitur_video.csv (4.081 video unik). Diulang 19 Nov."),
     ]),
     (12, "prep", "EDA dengan PySpark", [
-        ("Kategori", "Game mendominasi: 2.077 dari 2.651 video (78%). Musik bertahan paling lama (rata-rata 2 hari)."),
-        ("Waktu", "Upload terbanyak jam 16–18 WIB; hari Jumat, Minggu, Sabtu."),
-        ("Durasi", "Video > 60 menit (banyak live stream) punya median views tertinggi (247 rb)."),
-        ("Bukti", "eda_*.csv + grafik_kategori/jam_upload/durasi.png. Selesai 10 Nov."),
+        ("Kategori", "Game mendominasi: 3.180 dari 4.081 video (78%). Musik bertahan paling lama (rata-rata 2 hari)."),
+        ("Waktu", "Upload terbanyak jam 16–19 WIB (puncak 17.00); hari upload hampir merata."),
+        ("Durasi", "Pola U: 1–4 menit (46%) dan > 60 menit (36%) paling sering populer; 10–20 menit terendah (9%)."),
+        ("Bukti", "eda_*.csv + grafik_kategori/jam_upload/durasi.png. Diulang 19 Nov."),
     ]),
     (13, "model", "Labeling popularitas", [
-        ("Aturan", "Populer = views ≥ persentil 75 = 414.947 views."),
-        ("Hasil", "663 video populer, 1.988 tidak populer (25% : 75%)."),
-        ("Beda", "Video populer rata-rata lebih panjang (130 vs 94 menit) dan judulnya lebih pendek (57 vs 63 karakter)."),
-        ("Bukti", "Kolom populer di fitur_video.csv, eda_label.csv. Selesai 10 Nov."),
+        ("Aturan", "Populer = views ≥ persentil 75 = 400.816 views."),
+        ("Hasil", "1.021 video populer, 3.060 tidak populer (25% : 75%)."),
+        ("Beda", "Video populer rata-rata lebih panjang (123 vs 92 menit) dan judulnya lebih pendek (56 vs 62 karakter)."),
+        ("Bukti", "Kolom populer di fitur_video.csv, eda_label.csv. Diulang 19 Nov."),
     ]),
     (14, "model", "Training model", [
         ("File", "analisis/modeling.py (Spark MLlib)."),
         ("Cara", "Split 80/20; 3-fold cross validation; bobot kelas karena data tidak seimbang. Fitur hanya karakteristik "
                  "video (views, like, komentar tidak dipakai agar label tidak bocor)."),
         ("Model", "Random Forest terbaik: 200 pohon, kedalaman 12. Logistic Regression sebagai pembanding."),
-        ("Bukti", "Selesai 10 Nov. Model disimpan saat dijalankan di Linux/VPS."),
+        ("Bukti", "Selesai 10 Nov, diulang 19 Nov (3.320 latih / 761 uji)."),
     ]),
     (15, "model", "Evaluasi model", [
-        ("RF", "Akurasi 82,3% · precision 0,77 · recall 0,55 · F1 0,64 · AUC 0,85."),
-        ("LR", "Akurasi 65,3% · precision 0,41 · recall 0,51 · F1 0,46 · AUC 0,65."),
-        ("Baseline", "Selalu tebak tidak populer = 71,5%. RF jelas lebih baik, LR tidak."),
-        ("Terpenting", "Durasi, panjang deskripsi, jam sampai trending, panjang judul, jumlah tag, jam upload."),
+        ("RF", "Akurasi 84,4% · precision 0,72 · recall 0,61 · F1 0,66 · AUC 0,90."),
+        ("LR", "Akurasi 65,8% · precision 0,39 · recall 0,64 · F1 0,48 · AUC 0,68."),
+        ("Baseline", "Selalu tebak tidak populer = 75,0%. RF jelas lebih baik, LR tidak."),
+        ("Terpenting", "Durasi, panjang deskripsi, jam upload, jam sampai trending, panjang judul, jumlah tag."),
         ("Bukti", "model_evaluasi.csv, model_feature_importance.csv, grafik_feature_importance.png."),
+    ]),
+]
+
+DETAIL_3 = [
+    (7, "data", "Jadwal ambil data harian", [
+        ("Cara", "Scheduled Task Coolify (Docker) di VPS, setiap hari 12.00 WIB."),
+        ("Hasil", "28 file trending_YYYY-MM-DD.csv (23 Okt–19 Nov), tanpa hari bolong, ±194 video per hari."),
+        ("Bukti", "pengumpulan_data/data/. Selesai 19 Nov; task di VPS boleh dihentikan."),
+    ]),
+    (8, "data", "Cari dataset pendukung", [
+        ("Data", "Trending YouTube Indonesia 1 Jan–13 Sep 2022: 47.321 baris, 5.685 video (Kaggle Hamdani via GitHub tmtsmrsl)."),
+        ("Temuan", "Game 11% → 78%; lama trending 8,3 → 1,3 hari; video > 60 menit 4,9% → 40%."),
+        ("Bukti", "dataset_pendukung/, analisis/perbandingan_2022.py, banding_*.csv. Selesai 19 Nov."),
+    ]),
+    (16, "lap", "Dashboard visualisasi", [
+        ("File", "dashboard/app.py (Streamlit + Plotly). Jalankan: streamlit run dashboard/app.py"),
+        ("Isi", "7 tab: Kategori, Waktu upload, Durasi/judul/tag, Lama trending, Model, Pembanding 2022, Data. "
+                "Filter kategori & tanggal."),
+        ("Bukti", "Selesai 19 Nov."),
+    ]),
+    (17, "lap", "Interpretasi hasil", [
+        ("Isi", "Jawaban P1–P5, perbandingan 2022 vs 2026, saran untuk kreator, dan keterbatasan."),
+        ("Inti", "Game & live panjang mendominasi; 24 jam pertama menentukan; durasi faktor terpenting."),
+        ("Bukti", "Interpretasi_Hasil.md. Selesai 19 Nov."),
+    ]),
+    (18, "lap", "Laporan akhir", [
+        ("File", "laporan/Laporan_Akhir_Trending_YouTube_Indonesia.docx, dibuat oleh laporan/buat_laporan.py."),
+        ("Isi", "Ringkasan, Bab 1–5, daftar pustaka, lampiran (pembagian tugas, cara menjalankan, kode)."),
+        ("Sisa", "Isi NIM & identitas kampus; Update Field daftar isi di Word."),
+    ]),
+    (19, "lap", "Slide presentasi", [
+        ("File", "presentasi/Presentasi_Akhir_Trending_YouTube.pdf + naskah, dibuat oleh buat_presentasi_akhir.py."),
+        ("Isi", "12 slide: latar, data, metode, P1–P5, pembanding 2022, dashboard, kesimpulan."),
+        ("Bukti", "Selesai 19 Nov."),
     ]),
 ]
 
@@ -210,8 +245,10 @@ def halaman1(pdf):
                                 fc="#EEE7DD", ec="#B9AC95", lw=1.2))
     cw, ch, gap = 1.24, 1.22, .08
     # (id, nama, warna header, jumlah kolom kartu)
+    n_done = sum(k[6] == "done" for k in K)
     kolom = [("backlog", "BACKLOG", "#6B6B6B", 1), ("todo", "TO DO", "#2F6DB3", 1),
-             ("doing", "DOING", "#D38A12", 1), ("done", "DONE", "#2E8B47", 4)]
+             ("doing", "DOING", "#D38A12", 1), ("done", "DONE", "#2E8B47", 5 if n_done > 16 else 4)]
+    kolom = [c for c in kolom if c[0] != "backlog" or any(k[6] == "backlog" for k in K)]
     total = sum(n * cw + (n - 1) * gap + .24 for *_, n in kolom) + .12 * (len(kolom) - 1)
     x = (W - total) / 2
     for kid, nama, warna, n in kolom:
@@ -288,13 +325,15 @@ def main():
         halaman_detail(pdf, "Detail Kartu Done", f"Penjelasan singkat setiap kartu yang sudah selesai (per {TGL}). {repo}",
                        DETAIL_1, 2.15)
         halaman_detail(pdf, "Detail Kartu Done (lanjutan) – Hasil Analisis",
-                       f"Kartu #10–#15 selesai {TGL} dengan data 18 hari (23 Okt–9 Nov). Angka akan sedikit berubah "
-                       "setelah data lengkap dan script dijalankan ulang.", DETAIL_2, 2.6)
+                       f"Kartu #10–#15 selesai 10 Nov dan dijalankan ulang {TGL} dengan data lengkap 28 hari (23 Okt–19 Nov).",
+                       DETAIL_2, 2.6)
+        halaman_detail(pdf, "Detail Kartu Done (lanjutan) – Data, Pembanding & Hasil Akhir",
+                       f"Kartu yang selesai setelah 10 Nov (per {TGL}).", DETAIL_3, 2.0)
     baru = PdfReader(buf).pages
     w = PdfWriter()
     w.add_page(baru[0]); w.add_page(baru[1])
     w.add_page(lama.pages[HAL_CARA])
-    w.add_page(baru[2]); w.add_page(baru[3])
+    w.add_page(baru[2]); w.add_page(baru[3]); w.add_page(baru[4])
     with open(PDF, "wb") as f:
         w.write(f)
     print(f"Tersimpan: {PDF} ({len(w.pages)} halaman)")

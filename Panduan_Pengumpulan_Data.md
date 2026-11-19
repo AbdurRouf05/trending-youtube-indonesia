@@ -396,13 +396,16 @@ Hasil pencarian (23 Okt 2026):
 | **Global YouTube Trending Dataset (2022–2025)**, Goncalves & Ng, University of Illinois. DOI: <https://doi.org/10.13012/B2IDB-9307654_V1> | **Ya (ID)** | 1 Jul 2022 – 30 Jun 2025, 4× sehari, 104 negara | ±26,4 GB (tar.bz2) | **Rekomendasi utama.** Dikumpulkan dengan metode yang **sama** dengan script kita (YouTube Data API v3, `chart=mostPopular` + `regionCode`). File utama `most_popular.csv` berisi kolom `collection_date`, `region_code`, `rank`, `video_id`, `channel_id`, `title`, `description`, `published_at`, `channel_title`, kategori, bahasa, views, comments, dan tabel tag terpisah. Tidak ada kolom like. |
 | Trending YouTube Video Statistics (Kaggle, datasnaek) | Tidak | 2017–2018 | Jauh lebih kecil | 10 negara (US, GB, DE, CA, FR, RU, MX, KR, JP, IN). Ringan, cocok kalau hanya butuh pembanding antar negara. |
 
-**Saran pemakaian dataset Illinois:**
+| **Indonesia's Trending YouTube Video Statistics** (Kaggle, Syahrul B. Hamdani), versi bersih di GitHub tmtsmrsl/TrendingYoutubeVideos | **Ya (ID)** | 1 Jan – 13 Sep 2022, 1× sehari | ±72 MB | **Dipakai.** Metode sama (`chart=mostPopular`, `regionCode=ID`), ada kolom like. |
 
-- Ukurannya besar (26 GB terkompresi). Jangan diunduh ke laptop. Unduh langsung di VPS, lalu filter `region_code = 'ID'` dengan Spark. Langkah ini sekaligus menjadi contoh nyata pemrosesan *big data* di laporan.
-- Gunakan untuk: (1) membandingkan pola Indonesia 2022–2025 dengan data kita tahun 2026, dan (2) menambah jumlah data training model. Catatan: kolom like tidak ada, jadi untuk gabungan data pakai fitur selain `rasio_like_view`.
-- Sitasi: Goncalves, A., & Ng, Y. M. M. (2026). *Global YouTube Trending Dataset (2022–2025): Three Years of Platform-Curated, Cross-National Trends in Digital Culture.* ICWSM 2026. arXiv:2510.23645.
+**Keputusan akhir (19 Nov 2026):** yang dipakai adalah dataset Indonesia 2022 (baris terakhir tabel), disimpan di
+`dataset_pendukung/indonesia_2022/` dan diolah oleh `analisis/perbandingan_2022.py`. Dataset Illinois **tidak dipakai**:
+ukurannya ±26 GB (melebihi sisa disk laptop), tidak ada kolom like, situs databank menolak unduhan otomatis, dan VPS
+hanya pinjaman sehingga tidak dipakai untuk menyimpan data. Detail dan perintah unduh ulang ada di `dataset_pendukung/README.md`.
 
-**Bukti selesai:** dataset terunduh (minimal subset Indonesia).
+- Sitasi Illinois tetap dicantumkan di laporan sebagai penelitian terkait: Goncalves, A., & Ng, Y. M. M. (2026). *Global YouTube Trending Dataset (2022–2025).* ICWSM 2026. arXiv:2510.23645.
+
+**Bukti selesai:** `dataset_pendukung/indonesia_2022/trending_2022_1.csv` + `analisis/output/banding_*.csv`.
 
 ### #09 – Simpan data ke storage
 

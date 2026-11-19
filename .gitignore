@@ -3,3 +3,6 @@ pengumpulan_data/data/
 analisis/output/
 log.txt
 __pycache__/
+dataset_pendukung/**/*.csv
+analisis/log_*.txt
+laporan/gambar/
