@@ -1,11 +1,11 @@
 # Interpretasi Hasil (Kartu #17)
 
 Data final: **28 hari (23 Oktober – 19 November 2026)**, 5.432 baris snapshot, **4.081 video unik**.
-Semua angka di bawah berasal dari `analisis/output/` (hasil `preprocessing_eda.py`, `modeling.py`, `perbandingan_2022.py`).
+Semua angka di bawah berasal dari `analisis/output/` (hasil `preprocessing_eda.py`, `modeling.py`, `perbandingan_2022.py`, `tren_2022_2025.py`).
 
 ## Ringkasan satu paragraf
 
-Daftar video terpopuler YouTube Indonesia pada akhir 2026 **didominasi konten Game (78%)**, kebanyakan berupa siaran live yang panjang (40% video berdurasi lebih dari 60 menit). Video masuk daftar dengan sangat cepat (median 17,5 jam setelah upload) dan keluar dengan cepat pula: 75% hanya muncul satu hari. Popularitas video **bisa diprediksi cukup baik** dari karakteristiknya. Model Random Forest mencapai akurasi 84,4% dan AUC 0,895, jauh di atas tebakan dasar (75%). Faktor terpenting adalah **durasi video**, disusul panjang deskripsi, jam upload, dan umur video saat masuk trending. Dibandingkan data 2022, komposisi daftar populer berubah drastis. Perubahan ini kemungkinan besar terjadi karena YouTube menghapus halaman Trending pada Juli 2025.
+Daftar video terpopuler YouTube Indonesia pada akhir 2026 **didominasi konten Game (78%)**, kebanyakan berupa siaran live yang panjang (40% video berdurasi lebih dari 60 menit). Video masuk daftar dengan sangat cepat (median 17,5 jam setelah upload) dan keluar dengan cepat pula: 75% hanya muncul satu hari. Popularitas video **bisa diprediksi cukup baik** dari karakteristiknya. Model Random Forest mencapai akurasi 84,4% dan AUC 0,895, jauh di atas tebakan dasar (75%). Faktor terpenting adalah **durasi video**, disusul panjang deskripsi, jam upload, dan umur video saat masuk trending. Dibandingkan data 2022, komposisi daftar populer berubah drastis. Data tiga tahun dari University of Illinois (Juli 2022 – Juni 2025) menunjukkan daftar trending Indonesia **stabil selama 2022–2025** dan baru **putus mendadak di 2026**. Ini menguatkan dugaan bahwa penyebabnya adalah YouTube menghapus halaman Trending pada 21 Juli 2025, bukan perubahan selera penonton.
 
 ---
 
@@ -112,6 +112,38 @@ Dataset pendukung berisi trending Indonesia 1 Jan – 13 Sep 2022 (246 hari, 47.
 
 Catatan pembanding: median views tidak bisa dibandingkan langsung, karena video 2022 bertahan rata-rata 8 hari sehingga views terakhirnya jauh lebih besar. Video 2026 rata-rata hanya diamati 1 hari.
 
+## Tren 3 tahun: Juli 2022 – Juni 2025 vs 2026 (dataset pendukung #08, Univ. Illinois)
+
+Sumber: *Global YouTube Trending Dataset (2022–2025)*, Goncalves & Ng, University of Illinois (DOI 10.13012/B2IDB-9307654_V1).
+Arsip 26 GB terkompresi (77 GB terbuka, 71,9 juta baris, 104 negara) dibaca secara streaming dan hanya baris Indonesia yang disimpan: **867.712 baris**, 4 snapshot per hari (00, 06, 12, 18 UTC).
+Diolah oleh `analisis/tren_2022_2025.py` (PySpark) dan digabung dengan data kita (2026).
+
+| Metrik | 2022 (Jul–Des) | 2023 | 2024 | 2025 (Jan–Jun) | 2026 (Okt–Nov) |
+|---|---:|---:|---:|---:|---:|
+| Video unik | 3.868 | 6.262 | 5.408 | 2.538 | 4.081 |
+| Video baru per hari | 21,4 | 17,2 | 14,8 | 13,9 | **145,8** |
+| Rata-rata lama di trending (hari) | 10,9 | 13,3 | 15,1 | 14,7 | **1,3** |
+| Median jam sampai trending | 17,0 | 14,9 | 14,0 | 13,5 | 17,5 |
+| Porsi Game | 10,8% | 12,9% | 15,3% | 14,3% | **77,9%** |
+| Porsi Hiburan | 34,9% | 25,7% | 18,8% | 21,0% | 1,7% |
+| Porsi Musik | 21,2% | 16,3% | 11,8% | 11,3% | 12,6% |
+| Porsi Olahraga | 12,5% | 16,4% | 18,4% | 17,2% | 0,1% |
+| Porsi Blog & Orang | 8,9% | 13,9% | 16,1% | 19,1% | 5,4% |
+| Median jumlah tag | 17 | 15 | 12 | 10 | 6 |
+| Audio bahasa Indonesia | 51,9% | 49,1% | 51,2% | 48,8% | – |
+
+**Temuan:**
+1. **2022–2025 berubah pelan dan bertahap.** Hiburan dan Musik turun, Olahraga, Blog & Orang, dan Game naik sedikit demi sedikit. Daftar trending tetap "lambat": ±14–21 video baru per hari, dan video bertahan dua minggu.
+2. **2026 bukan kelanjutan tren itu.** Jumlah video baru per hari naik sekitar 10 kali lipat, lama bertahan turun dari ±15 hari ke 1 hari, dan Game melompat dari 14% ke 78% tanpa tanda kenaikan bertahap sebelumnya.
+3. **Penjelasan paling masuk akal:** pada 21 Juli 2025 YouTube menghapus halaman Trending dan menggantinya dengan Charts per kategori (TechCrunch, 10 Juli 2025). Endpoint `chart=mostPopular` yang dipakai di kedua dataset tetap ada, tetapi isinya kini lebih mirip daftar "paling ramai ditonton saat ini", dan siaran live game sangat kuat di situ.
+4. **Tag makin jarang dipakai:** median jumlah tag turun terus dari 17 (2022) ke 10 (2025) dan 6 (2026). Ini sejalan dengan temuan P3 bahwa jumlah tag tidak berpengaruh pada popularitas. Tag yang paling sering di 2022 adalah tag stasiun TV dan kata umum (*indonesia*, *trending*, *viral*).
+5. **Yang konsisten di semua periode:** jam upload terbanyak tetap sore (16.00–19.00 WIB), hari upload tetap merata, dan median jam sampai trending tetap di kisaran 13–18 jam.
+6. **Channel teratas ikut bergeser:** 2022 didominasi stasiun TV (RCTI, TRANS7, Indosiar), 2023–2024 oleh kreator (Dhot Design, Windah Basudara, Nadia Omara), sedangkan 2026 oleh channel live game.
+
+**Konsekuensi untuk penelitian ini:** hasil 2026 menggambarkan daftar *Most Popular* versi baru, bukan halaman Trending lama. Model dan rekomendasi di dokumen ini berlaku untuk daftar versi baru tersebut.
+
+Keterbatasan pembanding ini: data Illinois tidak punya kolom like dan durasi, waktu pengambilan 4× sehari (kita 1× sehari, sehingga "lama trending" dihitung sebagai jumlah tanggal berbeda), dan ada jeda Juli 2025 – Oktober 2026 tanpa data.
+
 ---
 
 ## Rekomendasi untuk kreator (manfaat praktis)
@@ -129,3 +161,4 @@ Catatan pembanding: median views tidak bisa dibandingkan langsung, karena video 
 - Label populer bersifat relatif (25% teratas dalam data kita).
 - Dominasi Game membuat analisis kategori lain berbasis sampel kecil (misalnya Olahraga hanya 4 video).
 - Dataset 2022 dikumpulkan dan dibersihkan pihak lain, dan tidak mencakup hari yang sama (Jan–Sep vs Okt–Nov).
+- Dataset Illinois tidak punya kolom like dan durasi, dan ada jeda Juli 2025 – Oktober 2026 tanpa data.

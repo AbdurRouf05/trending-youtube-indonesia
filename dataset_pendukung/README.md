@@ -29,11 +29,31 @@ Catatan perbedaan dengan data kita:
 - Data 2022 sudah dibersihkan oleh pembuatnya; kolom tag kosong ditulis `Not written`.
 - Repo sumber tidak mencantumkan lisensi. Dataset hanya dipakai untuk keperluan akademik dan sumbernya disebutkan di laporan.
 
-## Kenapa bukan Global YouTube Trending Dataset (Univ. Illinois)?
+## illinois_ID/
 
-Dataset itu (DOI 10.13012/B2IDB-9307654_V1) awalnya direkomendasikan di Panduan. Akhirnya tidak dipakai karena:
-1. ukurannya ±26 GB terkompresi, lebih besar dari sisa ruang disk laptop, dan VPS tidak boleh dipakai untuk menyimpan data;
-2. tidak ada kolom like, sehingga rasio like/view tidak bisa dibandingkan;
-3. situs databank menolak unduhan otomatis.
+| | |
+|---|---|
+| File | `most_popular.csv` (±911 MB, 867.712 baris) dan `tag.csv` (tag per video per snapshot) |
+| Periode | 1 Juli 2022 – 30 Juni 2025, 4 snapshot per hari (00, 06, 12, 18 UTC) |
+| Wilayah | Indonesia saja (`region_code=ID`), disaring dari 104 negara |
+| Sumber | *Global YouTube Trending Dataset (2022–2025)*, Goncalves & Ng, University of Illinois Data Bank, DOI <https://doi.org/10.13012/B2IDB-9307654_V1> (arXiv:2510.23645, ICWSM 2026) |
+| Metode | YouTube Data API v3 `chart=mostPopular` + `regionCode`, sama dengan script kita |
+| Kolom `most_popular.csv` | `collection_date, region_code, rank, video_id, title, description, published_at, channel_id, channel_title, category_id, default_language, default_audio_language, live_broadcast_content, view_count, comment_count` |
+| Kolom `tag.csv` | `collection_date, region_code, rank, tag` |
 
-Dataset Indonesia 2022 di atas lebih kecil, punya kolom like, dan khusus Indonesia, jadi lebih cocok sebagai pembanding.
+Cara mendapatkan ulang (di laptop, **bukan** di VPS):
+1. Unduh `youtube_trends.tar.bz2` (±26 GB) secara manual lewat browser dari halaman DOI di atas (situs menolak unduhan otomatis).
+2. Saring baris Indonesia tanpa mengekstrak arsip (butuh ±1,5 GB ruang kosong, ±2–3 jam):
+
+```bash
+python -I dataset_pendukung/saring_indonesia_illinois.py "C:/lokasi/youtube_trends.tar.bz2"
+# tambahkan --hapus untuk menghapus arsip setelah selesai
+```
+
+Diolah oleh `analisis/tren_2022_2025.py` (PySpark). Hasilnya ada di `analisis/output/tren_*.csv` dan `grafik_tren_*.png`.
+
+Catatan:
+- Waktu `collection_date` dan `published_at` dalam UTC; script analisis mengubahnya ke WIB.
+- Tidak ada kolom like dan durasi, jadi dataset ini hanya dipakai untuk tren kategori, jam upload, lama trending, dan channel, tidak untuk melatih model.
+- Data berakhir 30 Juni 2025, tiga minggu sebelum YouTube menghapus halaman Trending (21 Juli 2025).
+- Lisensi mengikuti halaman Illinois Data Bank; dipakai untuk keperluan akademik dan sumbernya disebutkan di laporan.

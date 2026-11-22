@@ -1,10 +1,10 @@
 """
-Kartu #19: slide presentasi akhir (PDF, 12 slide) dan naskah pembicara (PDF).
+Kartu #19: slide presentasi akhir (PDF, 13 slide) dan naskah pembicara (PDF).
 
     python presentasi/buat_presentasi_akhir.py
 
 Memakai kerangka slide dan data dari buat_presentasi.py (deck progres 10 Nov).
-Jalankan setelah preprocessing_eda.py, modeling.py, dan perbandingan_2022.py.
+Jalankan setelah preprocessing_eda.py, modeling.py, perbandingan_2022.py, dan tren_2022_2025.py.
 """
 
 import os
@@ -26,6 +26,11 @@ f = bp.fitur
 ring = pd.read_csv(os.path.join(OUT, "banding_ringkasan.csv"), encoding="utf-8-sig").set_index("metrik")
 b_kat = pd.read_csv(os.path.join(OUT, "banding_kategori.csv"), encoding="utf-8-sig").set_index("category_name")
 kat = bp.kategori.set_index("category_name")
+tren = pd.read_csv(os.path.join(OUT, "tren_ringkasan.csv"), encoding="utf-8-sig").set_index("metrik")
+t_kat = (pd.read_csv(os.path.join(OUT, "tren_kategori.csv"), encoding="utf-8-sig")
+         .pivot_table(index="category_name", columns="periode", values="persen").fillna(0))
+PERIODE = list(tren.columns)
+N_IL = 867712
 
 BINS = [-1, 60, 240, 600, 1200, 3600, float("inf")]
 LABEL_DUR = ["≤ 1 mnt", "1–4 mnt", "4–10 mnt", "10–20 mnt", "20–60 mnt", "> 60 mnt"]
@@ -80,7 +85,7 @@ def s_pertanyaan(pdf):
 def s_alur(pdf):
     s = Slide("Data & alur kerja", f"{tgl(bp.TGL_AWAL)} – {tgl(bp.TGL_AKHIR)}, diambil otomatis tiap hari 12.00 WIB")
     kotak = [(f"{bp.N_HARI}", "hari, tanpa bolong"), (angka(bp.N_BARIS), "baris data"),
-             (angka(bp.N_VIDEO), "video unik"), (angka(ring.loc["baris_snapshot", "2022"]), "baris pembanding 2022")]
+             (angka(bp.N_VIDEO), "video unik"), (angka(N_IL + ring.loc["baris_snapshot", "2022"]), "baris pembanding\n2022–2025")]
     for i, (v, l) in enumerate(kotak):
         s.kotak_angka(.9 + i * 3.0, 1.95, 2.75, 1.45, v, l)
     tahap = [
@@ -254,9 +259,44 @@ def s_banding(pdf):
         s.ax.text(x0, yy, m, fontsize=14, color=INK, va="top")
         s.ax.text(x0 + 3.3, yy, a, fontsize=14, color=INK2, ha="center", va="top")
         s.ax.text(x0 + 4.9, yy, b, fontsize=14, color=INK, ha="center", va="top", weight="bold")
-    s.teks(x0, 5.0, "Perubahan sebesar ini kemungkinan karena halaman Trending YouTube dihentikan Juli 2025: daftar "
-                    "Most Popular kini lebih mencerminkan video yang sedang ramai, terutama live game.",
-           size=13.5, color=INK, lebar=58)
+    s.teks(x0, 5.0, "Yang tetap sama: jam upload favorit sore hari, dan 90 channel muncul di kedua periode "
+                    "(MiawAug, Windah Basudara, Jeje Adriel).", size=13.5, color=INK, lebar=58)
+    s.simpan(pdf)
+
+
+def s_tren(pdf):
+    s = Slide("Tren 3 tahun: stabil, lalu putus di 2026",
+              "Univ. Illinois Jul 2022 – Jun 2025 (867 ribu baris Indonesia) vs data kami Okt–Nov 2026")
+    ax = s.grafik([.07, .14, .5, .6])
+    label = ["2022\n(Jul–Des)", "2023", "2024", "2025\n(Jan–Jun)", "2026\n(Okt–Nov)"]
+    warna = {"Game": BIRU, "Hiburan": PINK, "Musik": "#e07b39", "Olahraga": "#4c9a5f", "Blog & Orang": "#8064a2"}
+    for k, c in warna.items():
+        v = t_kat.loc[k].reindex(PERIODE).values
+        ax.plot(label, v, marker="o", lw=3 if k == "Game" else 2, color=c, label=k)
+    ax.legend(frameon=False, fontsize=11, loc="upper left")
+    ax.axvspan(3.5, 4.5, color=BIRU, alpha=.07)
+    ax.axvline(3.5, color=MUTED, ls="--", lw=1.2)
+    ax.text(3.55, 75, "21 Jul 2025:\nhalaman Trending\ndihapus", fontsize=10.5, color=INK2, va="top")
+    rapikan(ax, "y")
+    ax.set_ylabel("% video trending baru")
+    baris = [("Video baru/hari", "video_baru_per_hari", 0, ""), ("Lama trending", "rata_lama_trending_hari", 1, " hr"),
+             ("Kategori Game", "persen_game", 0, "%")]
+    x0, y0 = 7.9, 2.0
+    for j, (txt, w) in enumerate([("2023", MUTED), ("2025", MUTED), ("2026", BIRU)]):
+        s.ax.text(x0 + 2.55 + j * 1.2, y0, txt, fontsize=13, weight="bold", color=w, ha="center", va="top")
+    for i, (m, kunci, d, akh) in enumerate(baris):
+        yy = y0 + .5 + i * .48
+        s.ax.plot([x0, x0 + 5.0], [yy - .07, yy - .07], color=GRID, lw=1)
+        s.ax.text(x0, yy, m, fontsize=13, color=INK, va="top")
+        for j, p in enumerate([PERIODE[1], PERIODE[3], PERIODE[4]]):
+            v = float(tren.loc[kunci, p])
+            s.ax.text(x0 + 2.55 + j * 1.2, yy, f"{v:.{d}f}".replace(".", ",") + akh, fontsize=13,
+                      color=INK if j == 2 else INK2, ha="center", va="top", weight="bold" if j == 2 else "normal")
+    s.poin(x0, 4.0, [
+        "2022–2025 berubah pelan: Hiburan & Musik turun, Olahraga, Blog, Game naik pelan.",
+        "2026 bukan kelanjutan tren: daftar Most Popular setelah Juli 2025 sifatnya berbeda.",
+        "Konsisten di semua periode: upload sore 16–19 WIB.",
+    ], size=13, lebar=40)
     s.simpan(pdf)
 
 
@@ -275,7 +315,7 @@ def s_kesimpulan(pdf):
     s.teks(1.15, y + .25, "Saran kreator: hindari durasi tanggung 10–20 menit, upload sore, dan maksimalkan promosi di "
                           "24 jam pertama. Kreator game bisa memanfaatkan live panjang.", size=14, lebar=100)
     s.teks(.9, y + 1.45, "Keterbatasan: data sekali sehari, 28 hari, label populer relatif, dislike tidak tersedia, "
-                         "dan daftar setelah 2025 tidak setara dengan halaman Trending lama.",
+                         "dan daftar setelah Juli 2025 tidak setara dengan halaman Trending lama (terbukti dari data 2022–2025).",
            size=12.5, color=INK2, lebar=135)
     s.simpan(pdf)
 
@@ -288,7 +328,7 @@ def s_penutup(pdf):
                                   fc="#22252b", ec="none"))
     s.ax.text(W / 2, 4.65, "streamlit run dashboard/app.py", fontsize=16, color="white", ha="center", va="center",
               family="monospace")
-    s.ax.text(W / 2, 5.5, "7 tab: Kategori · Waktu upload · Durasi/judul/tag · Lama trending · Model · Pembanding 2022 · Data",
+    s.ax.text(W / 2, 5.5, "9 tab: Kategori · Waktu · Durasi/judul/tag · Lama trending · Model · Pembanding 2022 · Tren 2022–2026 · Kesimpulan · Data",
               fontsize=12.5, color=INK2, ha="center", va="center")
     s.ax.text(W / 2, 6.2, "github.com/AbdurRouf05/trending-youtube-indonesia", fontsize=15, color=BIRU,
               ha="center", va="center")
@@ -297,7 +337,7 @@ def s_penutup(pdf):
 
 W = bp.W
 SLIDES = [s_judul, s_pertanyaan, s_alur, s_kategori, s_jam, s_durasi, s_cepat, s_model, s_faktor, s_banding,
-          s_kesimpulan, s_penutup]
+          s_tren, s_kesimpulan, s_penutup]
 
 
 # ----------------------------------------------------------------- naskah
@@ -317,8 +357,10 @@ NASKAH = [
     ("Data & alur kerja", "±1 menit", [
         f"Data kami ambil sendiri lewat YouTube Data API setiap hari jam 12 siang selama {bp.N_HARI} hari, dari "
         f"{tgl(bp.TGL_AWAL)} sampai {tgl(bp.TGL_AKHIR)}, tanpa ada hari yang terlewat.",
-        f"Totalnya {angka(bp.N_BARIS)} baris atau {angka(bp.N_VIDEO)} video berbeda. Sebagai pembanding kami juga "
-        f"memakai data trending Indonesia tahun 2022 dari Kaggle, sekitar 47 ribu baris.",
+        f"Totalnya {angka(bp.N_BARIS)} baris atau {angka(bp.N_VIDEO)} video berbeda. Sebagai pembanding kami memakai "
+        f"dua dataset: trending Indonesia 2022 dari Kaggle (47 ribu baris) dan data trending global Univ. Illinois "
+        f"Juli 2022 – Juni 2025. Arsip Illinois 77 GB kami baca secara streaming dan hanya kami ambil baris "
+        f"Indonesia-nya, yaitu 867 ribu baris.",
         "Alurnya: data diambil otomatis di VPS, dibersihkan dan dibuat fitur dengan PySpark, lalu dipakai melatih "
         "model di Spark MLlib. Hasilnya kami tampilkan di dashboard dan laporan.",
     ]),
@@ -370,11 +412,22 @@ NASKAH = [
         f"Porsi Game naik dari {b_kat.loc['Game', 'persen_2022']:.0f} persen menjadi "
         f"{b_kat.loc['Game', 'persen_2026']:.0f} persen. Dulu video bertahan rata-rata 8 hari, sekarang sekitar 1 hari. "
         "Video baru per hari naik dari 23 menjadi 146.",
-        "Menurut kami ini bukan karena selera penonton berubah total, tapi karena YouTube menghentikan halaman "
-        "Trending pada Juli 2025. Daftar Most Popular sekarang lebih mencerminkan video yang sedang ramai ditonton, "
-        "dan live game sangat kuat di situ.",
         "Yang tetap sama: jam upload favorit sore hari, dan 90 channel muncul di kedua periode, seperti MiawAug dan "
         "Windah Basudara.",
+        "Pertanyaannya: apakah ini perubahan pelan dari tahun ke tahun, atau perubahan mendadak? Itu kami jawab di "
+        "slide berikutnya.",
+    ]),
+    ("Tren 2022–2025", "±1,5 menit", [
+        "Ini data tiga tahun dari University of Illinois, Juli 2022 sampai Juni 2025, khusus Indonesia.",
+        f"Selama tiga tahun itu daftar trending stabil: hanya sekitar 14 sampai 21 video baru per hari, video "
+        f"bertahan 11 sampai 15 hari, dan Game hanya {t_kat.loc['Game', PERIODE[0]]:.0f} sampai "
+        f"{t_kat.loc['Game', PERIODE[2]]:.0f} persen. Perubahannya pelan: Hiburan dan Musik turun, Olahraga dan Blog "
+        f"naik.",
+        "Lalu di data kami, 2026, polanya putus total: 146 video baru per hari, bertahan 1 hari, Game 78 persen.",
+        "Di antara Juni 2025 dan data kami ada satu kejadian penting: tanggal 21 Juli 2025 YouTube menghapus halaman "
+        "Trending dan menggantinya dengan Charts per kategori. Jadi menurut kami perubahan ini karena cara YouTube "
+        "menyusun daftar, bukan karena selera penonton berubah mendadak.",
+        "Satu hal yang konsisten di semua periode: jam upload favorit tetap sore hari.",
     ]),
     ("Kesimpulan & saran", "±1 menit", [
         "Kami rangkum jawaban lima pertanyaan. [Bacakan poin P1–P5.]",
@@ -384,7 +437,7 @@ NASKAH = [
     ]),
     ("Penutup & demo", "±2 menit", [
         "Terakhir, kami tunjukkan dashboard-nya. [Buka dashboard: pilih kategori Musik di sidebar, buka tab Waktu "
-        "upload, lalu tab Model dan Pembanding 2022.]",
+        "upload, lalu tab Model dan Tren 2022–2026.]",
         "Sekian dari kami. Kode, data, dan laporan ada di GitHub kami. Terima kasih, silakan kalau ada pertanyaan.",
     ]),
 ]
@@ -392,10 +445,15 @@ NASKAH = [
 TANYA_JAWAB = [
     ("Kenapa pakai Spark, padahal datanya hanya ribuan baris?",
      "Data ini terus bertambah setiap hari dan berbentuk beragam. Pipeline kami bisa dijalankan tanpa perubahan di "
-     "klaster untuk data jauh lebih besar, misalnya dataset global 104 negara (±26 GB)."),
-    ("Kenapa tidak memakai dataset global University of Illinois?",
-     "Ukurannya ±26 GB terkompresi, melebihi ruang disk laptop kami, dan tidak punya kolom like. Dataset Indonesia "
-     "2022 lebih kecil, punya kolom like, dan khusus Indonesia."),
+     "klaster untuk data jauh lebih besar. Kami juga sudah memakainya untuk data Illinois (867 ribu baris "
+     "Indonesia dari 71,9 juta baris global)."),
+    ("Bagaimana mengolah dataset Illinois yang 77 GB?",
+     "Arsipnya 26 GB terkompresi dan 77 GB kalau dibuka, lebih besar dari sisa disk. Jadi tidak kami ekstrak: kami baca "
+     "secara streaming baris per baris dan hanya menyimpan baris Indonesia (±1%), lalu diolah dengan PySpark. "
+     "Prosesnya ±2 jam untuk 71,9 juta baris."),
+    ("Kenapa dataset Illinois tidak dipakai untuk melatih model?",
+     "Tidak ada kolom like dan durasi, padahal durasi faktor terpenting. Selain itu sifat daftarnya berbeda sebelum "
+     "dan sesudah Juli 2025, jadi kami pakai hanya sebagai pembanding."),
     ("Kenapa akurasi saja tidak cukup?",
      f"Karena 75% video tidak populer, menebak 'tidak populer' terus sudah benar {persen(bp.BASELINE)}. Karena itu kami "
      "juga melihat precision, recall, F1, dan AUC."),

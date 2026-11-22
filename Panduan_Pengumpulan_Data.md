@@ -398,14 +398,20 @@ Hasil pencarian (23 Okt 2026):
 
 | **Indonesia's Trending YouTube Video Statistics** (Kaggle, Syahrul B. Hamdani), versi bersih di GitHub tmtsmrsl/TrendingYoutubeVideos | **Ya (ID)** | 1 Jan – 13 Sep 2022, 1× sehari | ±72 MB | **Dipakai.** Metode sama (`chart=mostPopular`, `regionCode=ID`), ada kolom like. |
 
-**Keputusan akhir (19 Nov 2026):** yang dipakai adalah dataset Indonesia 2022 (baris terakhir tabel), disimpan di
-`dataset_pendukung/indonesia_2022/` dan diolah oleh `analisis/perbandingan_2022.py`. Dataset Illinois **tidak dipakai**:
-ukurannya ±26 GB (melebihi sisa disk laptop), tidak ada kolom like, situs databank menolak unduhan otomatis, dan VPS
-hanya pinjaman sehingga tidak dipakai untuk menyimpan data. Detail dan perintah unduh ulang ada di `dataset_pendukung/README.md`.
+**Keputusan akhir (23 Nov 2026):** keduanya dipakai sebagai pembanding.
+- Dataset Indonesia 2022 (baris terakhir tabel) disimpan di `dataset_pendukung/indonesia_2022/` dan diolah oleh
+  `analisis/perbandingan_2022.py`. Punya kolom like dan durasi, jadi cocok untuk perbandingan karakteristik video.
+- Dataset Illinois diunduh manual ke laptop (bukan ke VPS, karena VPS hanya pinjaman). Arsip 26 GB tidak diekstrak,
+  tetapi dibaca secara streaming oleh `dataset_pendukung/saring_indonesia_illinois.py` yang hanya menyimpan baris
+  `region_code=ID` ke `dataset_pendukung/illinois_ID/` (867.712 baris). Arsip lalu dihapus. Hasilnya diolah oleh
+  `analisis/tren_2022_2025.py` untuk melihat tren Juli 2022 – Juni 2025. Tidak dipakai untuk melatih model karena
+  tidak ada kolom like dan durasi.
 
-- Sitasi Illinois tetap dicantumkan di laporan sebagai penelitian terkait: Goncalves, A., & Ng, Y. M. M. (2026). *Global YouTube Trending Dataset (2022–2025).* ICWSM 2026. arXiv:2510.23645.
+Detail dan cara mendapatkan ulang ada di `dataset_pendukung/README.md`.
 
-**Bukti selesai:** `dataset_pendukung/indonesia_2022/trending_2022_1.csv` + `analisis/output/banding_*.csv`.
+- Sitasi Illinois: Goncalves, A., & Ng, Y. M. M. (2026). *Global YouTube Trending Dataset (2022–2025).* ICWSM 2026. arXiv:2510.23645.
+
+**Bukti selesai:** `dataset_pendukung/indonesia_2022/trending_2022_1.csv`, `dataset_pendukung/illinois_ID/*.csv`, `analisis/output/banding_*.csv`, dan `analisis/output/tren_*.csv`.
 
 ### #09 – Simpan data ke storage
 

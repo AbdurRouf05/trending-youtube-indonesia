@@ -25,7 +25,7 @@ PDF = os.path.join(ROOT, "Kanban_Trending_YouTube.pdf")
 HAL_CARA = 2  # indeks halaman "Cara Membuat Kanban di Kertas" di PDF lama
 
 W, H = 11.69, 8.27
-TGL = "19 November 2026"
+TGL = "23 November 2026"
 WARNA = {"plan": "#FFF3A6", "data": "#C2E2FB", "prep": "#CBF1C6", "model": "#FFCADF", "lap": "#FFD9A6"}
 
 # (no, fase, judul, keterangan, pic_tgl, catatan, kolom)
@@ -37,7 +37,7 @@ K = [
     (5, "data", "Buat API key", "YouTube Data API v3 aktif & teruji", "PIC: Rouf · Tgl: 23 Okt", "", "done"),
     (6, "data", "Script ambil data trending", "Python + YouTube Data API, regionCode=ID", "PIC: Rouf · Tgl: 23 Okt", "CSV pertama: 193 video", "done"),
     (7, "data", "Jadwal ambil data harian", "Otomatis tiap hari 12.00 WIB (Coolify VPS)", "PIC: Rouf · Tgl: 19 Nov", "28 file (23 Okt–19 Nov), tidak ada yang bolong", "done"),
-    (8, "data", "Cari dataset pendukung", "Trending Indonesia 2022 (Kaggle/tmtsmrsl) sebagai pembanding", "PIC: Rouf · Tgl: 19 Nov", "47.321 baris, perbandingan_2022.py", "done"),
+    (8, "data", "Cari dataset pendukung", "Indonesia 2022 (Kaggle) + Illinois Jul 2022–Jun 2025", "PIC: Rouf · Tgl: 23 Nov", "47 rb + 868 rb baris Indonesia", "done"),
     (9, "data", "Simpan data ke storage", "Gabungkan file harian ke HDFS / Google Drive", "PIC: Rouf · Tgl: ____", "data_gabungan.csv siap; tinggal upload ke Drive", "doing"),
     (10, "prep", "Cleaning data", "Hapus duplikat, format durasi, tanggal & tag", "PIC: Rafi · Tgl: 10 Nov", "5.432 baris bersih (28 hari)", "done"),
     (11, "prep", "Feature engineering", "Jam upload, rasio like/view, panjang judul, jumlah tag", "PIC: Rafi · Tgl: 10 Nov", "4.081 video unik", "done"),
@@ -45,29 +45,29 @@ K = [
     (13, "model", "Labeling popularitas", "Populer = views ≥ persentil 75", "PIC: Akmal · Tgl: 10 Nov", "Batas 400.816 views", "done"),
     (14, "model", "Training model", "Random Forest / Logistic Regression di Spark MLlib", "PIC: Akmal · Tgl: 10 Nov", "analisis/modeling.py", "done"),
     (15, "model", "Evaluasi model", "Akurasi, precision, recall, F1-score", "PIC: Akmal · Tgl: 10 Nov", "RF: akurasi 84%, AUC 0,90", "done"),
-    (16, "lap", "Dashboard visualisasi", "Streamlit + Plotly", "PIC: Iklimatul · Tgl: 19 Nov", "dashboard/app.py (7 tab)", "done"),
-    (17, "lap", "Interpretasi hasil", "Simpulkan faktor penentu popularitas", "PIC: Adam · Tgl: 19 Nov", "Interpretasi_Hasil.md", "done"),
-    (18, "lap", "Laporan akhir", "Bab 1–5 + lampiran kode", "PIC: Iklimatul · Tgl: 19 Nov", "laporan/*.docx; isi NIM", "done"),
-    (19, "lap", "Slide presentasi", "Maks. 10–12 slide", "PIC: Iklimatul · Tgl: 19 Nov", "presentasi/*.pdf + naskah", "done"),
+    (16, "lap", "Dashboard visualisasi", "Streamlit + Plotly", "PIC: Iklimatul · Tgl: 23 Nov", "dashboard/app.py (9 tab)", "done"),
+    (17, "lap", "Interpretasi hasil", "Simpulkan faktor penentu popularitas", "PIC: Adam · Tgl: 23 Nov", "Interpretasi_Hasil.md + tren 2022–2025", "done"),
+    (18, "lap", "Laporan akhir", "Bab 1–5 + lampiran kode", "PIC: Iklimatul · Tgl: 23 Nov", "laporan/*.docx; isi NIM", "done"),
+    (19, "lap", "Slide presentasi", "Maks. 10–12 slide", "PIC: Iklimatul · Tgl: 23 Nov", "13 slide PDF + naskah", "done"),
     (20, "lap", "Latihan & demo", "Gladi presentasi + demo dashboard", "PIC: Semua · Tgl: ____", "Latihan pakai naskah", "todo"),
 ]
 
 # Catatan progres di tabel halaman 2
 CAT = {
     4: "Selesai 23 Okt", 5: "Selesai 23 Okt", 6: "Selesai 23 Okt (193 video)",
-    7: "28 file, 23 Okt–19 Nov", 8: "Indonesia 2022, selesai 19 Nov",
+    7: "28 file, 23 Okt–19 Nov", 8: "2022 + Illinois 2022–25, 23 Nov",
     9: "Tinggal upload ke Drive", 10: "Diulang 19 Nov (28 hari)", 11: "Diulang 19 Nov", 12: "Diulang 19 Nov",
-    13: "Diulang 19 Nov", 14: "Diulang 19 Nov", 15: "Diulang 19 Nov", 16: "Selesai 19 Nov",
-    17: "Selesai 19 Nov", 18: "Selesai 19 Nov (isi NIM)", 19: "Selesai 19 Nov", 20: "Sebelum presentasi",
+    13: "Diulang 19 Nov", 14: "Diulang 19 Nov", 15: "Diulang 19 Nov", 16: "Diperbarui 23 Nov (9 tab)",
+    17: "Diperbarui 23 Nov", 18: "Diperbarui 23 Nov (isi NIM)", 19: "Diperbarui 23 Nov", 20: "Sebelum presentasi",
 }
 CATATAN_BAWAH = ("Catatan: pengambilan data selesai 19 Nov (28 hari, 23 Okt–19 Nov, tanpa hari bolong); scheduled task di VPS boleh dihentikan. "
-                 "Semua analisis sudah dijalankan ulang dengan data 28 hari. Sisa: upload data_gabungan.csv ke Drive (#09), "
+                 "Semua analisis sudah dijalankan ulang dengan data 28 hari; 23 Nov ditambah tren 2022–2025 dari dataset Illinois. Sisa: upload data_gabungan.csv ke Drive (#09), "
                  "lengkapi NIM & identitas kampus di laporan, lalu latihan presentasi & demo dashboard (#20).")
 
 KET = ["Tentukan ketua dan bagi peran anggota", "Sepakati topik trending YouTube Indonesia", "Rumuskan judul proyek",
        "5 pertanyaan: kategori, jam upload, durasi/judul/tag, lama trending, prediksi populer",
        "Aktifkan YouTube Data API v3 di Google Cloud Console", "Python mengambil video trending (chart=mostPopular, regionCode=ID)",
-       "Jalankan script otomatis tiap hari 3–4 minggu", "Dataset trending Indonesia 2022 sebagai pembanding",
+       "Jalankan script otomatis tiap hari 3–4 minggu", "Dataset trending Indonesia 2022 dan 2022–2025 sebagai pembanding",
        "Gabungkan seluruh data ke HDFS / Google Drive", "Hapus duplikat, ubah format durasi (ISO 8601), tanggal, tag",
        "Jam & hari upload, rasio like/view, panjang judul, jumlah tag, lama trending", "Statistik deskriptif dan grafik awal",
        "Tentukan kriteria \"populer\" (views di atas persentil 75)", "Random Forest / Logistic Regression di Spark MLlib",
@@ -171,28 +171,30 @@ DETAIL_3 = [
     (8, "data", "Cari dataset pendukung", [
         ("Data", "Trending YouTube Indonesia 1 Jan–13 Sep 2022: 47.321 baris, 5.685 video (Kaggle Hamdani via GitHub tmtsmrsl)."),
         ("Temuan", "Game 11% → 78%; lama trending 8,3 → 1,3 hari; video > 60 menit 4,9% → 40%."),
-        ("Bukti", "dataset_pendukung/, analisis/perbandingan_2022.py, banding_*.csv. Selesai 19 Nov."),
+        ("Data 2", "Univ. Illinois Jul 2022–Jun 2025: arsip 26 GB dibaca streaming, disaring 867.712 baris Indonesia."),
+        ("Tren", "2022–2025 stabil (Game 11–15%, bertahan 11–15 hari); putus di 2026 setelah halaman Trending dihapus 21 Jul 2025."),
+        ("Bukti", "dataset_pendukung/, perbandingan_2022.py, tren_2022_2025.py, banding_*.csv, tren_*.csv. Selesai 23 Nov."),
     ]),
     (16, "lap", "Dashboard visualisasi", [
         ("File", "dashboard/app.py (Streamlit + Plotly). Jalankan: streamlit run dashboard/app.py"),
-        ("Isi", "7 tab: Kategori, Waktu upload, Durasi/judul/tag, Lama trending, Model, Pembanding 2022, Data. "
-                "Filter kategori & tanggal."),
-        ("Bukti", "Selesai 19 Nov."),
+        ("Isi", "9 tab: Kategori, Waktu upload, Durasi/judul/tag, Lama trending, Model, Pembanding 2022, "
+                "Tren 2022–2026, Kesimpulan, Data. Filter kategori & tanggal."),
+        ("Bukti", "Selesai 19 Nov, tab Tren & Kesimpulan ditambah 23 Nov."),
     ]),
     (17, "lap", "Interpretasi hasil", [
-        ("Isi", "Jawaban P1–P5, perbandingan 2022 vs 2026, saran untuk kreator, dan keterbatasan."),
+        ("Isi", "Jawaban P1–P5, perbandingan 2022 vs 2026, tren 2022–2025, saran kreator, keterbatasan."),
         ("Inti", "Game & live panjang mendominasi; 24 jam pertama menentukan; durasi faktor terpenting."),
-        ("Bukti", "Interpretasi_Hasil.md. Selesai 19 Nov."),
+        ("Bukti", "Interpretasi_Hasil.md. Diperbarui 23 Nov."),
     ]),
     (18, "lap", "Laporan akhir", [
         ("File", "laporan/Laporan_Akhir_Trending_YouTube_Indonesia.docx, dibuat oleh laporan/buat_laporan.py."),
-        ("Isi", "Ringkasan, Bab 1–5, daftar pustaka, lampiran (pembagian tugas, cara menjalankan, kode)."),
+        ("Isi", "Ringkasan, Bab 1–5 (termasuk tren 2022–2025), pustaka, lampiran (tugas, cara menjalankan, kode)."),
         ("Sisa", "Isi NIM & identitas kampus; Update Field daftar isi di Word."),
     ]),
     (19, "lap", "Slide presentasi", [
         ("File", "presentasi/Presentasi_Akhir_Trending_YouTube.pdf + naskah, dibuat oleh buat_presentasi_akhir.py."),
-        ("Isi", "12 slide: latar, data, metode, P1–P5, pembanding 2022, dashboard, kesimpulan."),
-        ("Bukti", "Selesai 19 Nov."),
+        ("Isi", "13 slide: latar, data, metode, P1–P5, pembanding 2022, tren 2022–2025, kesimpulan, demo."),
+        ("Bukti", "Selesai 19 Nov, diperbarui 23 Nov."),
     ]),
 ]
 
@@ -328,7 +330,7 @@ def main():
                        f"Kartu #10–#15 selesai 10 Nov dan dijalankan ulang {TGL} dengan data lengkap 28 hari (23 Okt–19 Nov).",
                        DETAIL_2, 2.6)
         halaman_detail(pdf, "Detail Kartu Done (lanjutan) – Data, Pembanding & Hasil Akhir",
-                       f"Kartu yang selesai setelah 10 Nov (per {TGL}).", DETAIL_3, 2.0)
+                       f"Kartu yang selesai setelah 10 Nov (per {TGL}).", DETAIL_3, 2.75)
     baru = PdfReader(buf).pages
     w = PdfWriter()
     w.add_page(baru[0]); w.add_page(baru[1])

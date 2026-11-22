@@ -2,7 +2,7 @@
 Kartu #16: dashboard visualisasi hasil analisis trending YouTube Indonesia.
 
 Membaca tabel hasil di analisis/output/ (jalankan dulu preprocessing_eda.py, modeling.py,
-dan perbandingan_2022.py). Jalankan:
+perbandingan_2022.py, dan tren_2022_2025.py). Jalankan:
 
     pip install streamlit plotly pandas
     streamlit run dashboard/app.py
@@ -72,7 +72,7 @@ k[3].metric("Median like/view", f"{angka(f['rasio_like_view'].median() * 100, 2)
 k[4].metric("Rata-rata lama trending", f"{angka(f['lama_trending_hari'].mean(), 2)} hari")
 
 tab = st.tabs(["Kategori", "Waktu upload", "Durasi, judul & tag", "Lama trending",
-               "Model prediksi", "Pembanding 2022", "Data"])
+               "Model prediksi", "Pembanding 2022", "Tren 2022–2026", "Kesimpulan", "Data"])
 
 # ------------------------------------------------------------------ 1. kategori
 with tab[0]:
@@ -226,8 +226,156 @@ with tab[5]:
                          color_discrete_map={"2022": ABU, "2026": BIRU}, labels={x: "", "persen": "%"})
             st.plotly_chart(fig, width="stretch")
 
-# ------------------------------------------------------------------ 7. data
+# ------------------------------------------------------------------ 7. tren 2022-2026
+PERIODE = ["2022 (Jul–Des)", "2023", "2024", "2025 (Jan–Jun)", "2026 (Okt–Nov)"]
+WARNA_PERIODE = {"2022 (Jul–Des)": "#c9d1da", "2023": "#9aa5b1", "2024": "#6b7785",
+                 "2025 (Jan–Jun)": "#3d4652", "2026 (Okt–Nov)": BIRU}
+
 with tab[6]:
+    st.subheader("Tren trending Indonesia Juli 2022 – Juni 2025 (Univ. Illinois) dibanding data kami 2026")
+    ring = baca("tren_ringkasan.csv")
+    if ring is None:
+        st.info("Jalankan `python analisis/tren_2022_2025.py` untuk menampilkan tren.")
+    else:
+        st.caption("Sumber 2022–2025: Global YouTube Trending Dataset, University of Illinois "
+                   "(doi.org/10.13012/B2IDB-9307654_V1), baris Indonesia saja: 867.712 snapshot, 18.076 video, "
+                   "4 kali sehari. Dataset ini tidak punya kolom like dan durasi. Filter di sidebar tidak berlaku di tab ini.")
+        st.info(
+            "**Inti temuan.** Selama tiga tahun (Jul 2022 – Jun 2025) daftar trending Indonesia **stabil**: "
+            "±14–21 video baru per hari, video bertahan rata-rata 11–15 hari, dan kategorinya campuran "
+            "(Hiburan, Olahraga, Blog, Musik, Game). Perubahannya pelan: Hiburan dan Musik turun, sedangkan "
+            "Game, Olahraga, dan Blog naik. Data kami (Okt–Nov 2026) **putus total** dari pola itu: "
+            "146 video baru per hari, 1,3 hari di trending, Game 78%. Putusnya terjadi setelah Juni 2025, "
+            "bertepatan dengan YouTube **menghapus halaman Trending pada 21 Juli 2025** dan menggantinya dengan "
+            "YouTube Charts per kategori. Artinya daftar `chart=mostPopular` yang kami ambil di 2026 sudah "
+            "berbeda sifatnya: bukan lagi daftar Trending, melainkan daftar video yang paling ramai ditonton "
+            "saat itu (didominasi live game)."
+        )
+        nama_metrik = {
+            "jumlah_hari": "Jumlah hari data", "video_unik": "Video unik", "video_baru_per_hari": "Video baru per hari",
+            "median_views": "Median views", "median_komentar": "Median komentar",
+            "median_komentar_per_1000_view": "Komentar per 1.000 views (median)",
+            "rata_lama_trending_hari": "Rata-rata lama trending (hari)",
+            "median_jam_sampai_trending": "Median jam upload → trending", "median_panjang_judul": "Median panjang judul",
+            "median_jumlah_tag": "Median jumlah tag", "persen_audio_indonesia": "% audio bahasa Indonesia",
+            "persen_audio_korea": "% audio bahasa Korea", "persen_game": "% kategori Game",
+        }
+        r = ring.set_index("metrik")
+        tampil = r.copy()
+        tampil.index = [nama_metrik.get(i, i) for i in tampil.index]
+        st.dataframe(tampil, width="stretch")
+        k = st.columns(4)
+        k[0].metric("Game 2022 → 2025 → 2026", f"{angka(r.loc['persen_game', PERIODE[0]], 1)}% → "
+                    f"{angka(r.loc['persen_game', PERIODE[3]], 1)}% → {angka(r.loc['persen_game', PERIODE[4]], 1)}%")
+        k[1].metric("Lama trending 2025 → 2026", f"{angka(r.loc['rata_lama_trending_hari', PERIODE[3]], 1)} → "
+                    f"{angka(r.loc['rata_lama_trending_hari', PERIODE[4]], 1)} hari")
+        k[2].metric("Video baru/hari 2025 → 2026", f"{angka(r.loc['video_baru_per_hari', PERIODE[3]])} → "
+                    f"{angka(r.loc['video_baru_per_hari', PERIODE[4]])}")
+        k[3].metric("Audio bahasa Indonesia 2022–2025",
+                    f"±{angka(r.loc['persen_audio_indonesia', PERIODE[:4]].astype(float).mean())}%")
+
+        kat = baca("tren_kategori.csv")
+        if kat is not None:
+            utama = kat.groupby("category_name")["persen"].max().sort_values(ascending=False).head(7).index
+            fig = px.line(kat[kat["category_name"].isin(utama)], x="periode", y="persen", color="category_name",
+                          markers=True, category_orders={"periode": PERIODE},
+                          title="Porsi kategori per periode (% video yang baru masuk trending)",
+                          labels={"periode": "", "persen": "%", "category_name": "Kategori"})
+            st.plotly_chart(fig, width="stretch")
+            st.markdown("Hiburan turun dari 35% (2022) ke 21% (2025) dan Musik dari 21% ke 11%, sementara Olahraga, "
+                        "Blog & Orang, dan Game naik pelan. Lonjakan Game ke 78% di 2026 jauh melampaui tren itu.")
+
+        bk = baca("tren_bulanan_kategori.csv")
+        bl = baca("tren_bulanan.csv")
+        if bk is not None and bl is not None:
+            c1, c2 = st.columns(2)
+            top5 = bk.groupby("category_name")["jumlah"].sum().sort_values(ascending=False).head(5).index
+            fig = px.line(bk[bk["category_name"].isin(top5)], x="bulan", y="persen", color="category_name",
+                          title="Porsi kategori per bulan", labels={"bulan": "", "persen": "%", "category_name": "Kategori"})
+            fig.update_xaxes(type="category")
+            c1.plotly_chart(fig, width="stretch")
+            fig = px.bar(bl, x="bulan", y="video_baru", title="Jumlah video yang baru masuk trending per bulan",
+                         labels={"bulan": "", "video_baru": "Video baru"})
+            fig.update_traces(marker_color=BIRU)
+            fig.update_xaxes(type="category")
+            c2.plotly_chart(fig, width="stretch")
+            st.caption("Sumbu bulan melompat dari 2025-06 ke 2026-10 karena tidak ada data di antaranya. Oktober 2026 "
+                       "hanya berisi 9 hari dan November 19 hari, tetapi jumlah video barunya tetap jauh lebih banyak.")
+
+        jam = baca("tren_jam_upload.csv")
+        hr = baca("tren_hari_upload.csv")
+        if jam is not None and hr is not None:
+            c1, c2 = st.columns(2)
+            fig = px.line(jam, x="jam_upload", y="persen", color="periode", category_orders={"periode": PERIODE},
+                          color_discrete_map=WARNA_PERIODE, title="Jam upload (WIB) per periode",
+                          labels={"jam_upload": "Jam upload (WIB)", "persen": "% video", "periode": ""})
+            c1.plotly_chart(fig, width="stretch")
+            fig = px.bar(hr, x="hari_upload", y="persen", color="periode", barmode="group",
+                         category_orders={"periode": PERIODE, "hari_upload": HARI}, color_discrete_map=WARNA_PERIODE,
+                         title="Hari upload per periode", labels={"hari_upload": "", "persen": "% video", "periode": ""})
+            c2.plotly_chart(fig, width="stretch")
+            st.markdown("**Yang tetap sama dari 2022 sampai 2026:** jam upload favorit selalu sore hari "
+                        "(±16.00–19.00 WIB) dan hari upload hampir merata. Pola waktu upload adalah temuan "
+                        "yang paling konsisten di semua periode.")
+
+        c1, c2 = st.columns(2)
+        ch = baca("tren_channel_teratas.csv")
+        if ch is not None:
+            p = c1.selectbox("Channel teratas pada periode", PERIODE, index=4)
+            c1.dataframe(ch[ch["periode"] == p][["peringkat", "channel_title", "video", "median_views"]],
+                         hide_index=True, width="stretch")
+        tg = baca("tren_tag_teratas.csv")
+        if tg is not None:
+            p = c2.selectbox("Tag teratas pada periode", PERIODE[:4], index=3)
+            c2.dataframe(tg[tg["periode"] == p][["peringkat", "tag", "video"]], hide_index=True, width="stretch")
+
+        with st.expander("Catatan metode dan keterbatasan"):
+            st.markdown(
+                "- Data Illinois diambil 4 kali sehari (00/06/12/18 UTC), data kami sekali sehari 12.00 WIB. "
+                "Lama trending dihitung sebagai jumlah **tanggal berbeda** video terlihat, jadi tetap sebanding.\n"
+                "- Views adalah nilai pada snapshot terakhir video. Video 2022–2025 diamati jauh lebih lama, sehingga "
+                "views-nya lebih besar; median views antar periode tidak sebanding langsung.\n"
+                "- Periode ditentukan dari tanggal pertama video masuk trending. 2022 dan 2025 hanya setengah tahun.\n"
+                "- Tidak ada data Juli 2025 – September 2026, jadi titik tepat perubahan tidak bisa dipastikan dari data, "
+                "hanya dari waktu pengumuman YouTube.\n"
+                "- Baris Indonesia disaring dari arsip 77 GB (semua negara) dengan "
+                "`dataset_pendukung/saring_indonesia_illinois.py`, lalu diolah dengan PySpark di "
+                "`analisis/tren_2022_2025.py`."
+            )
+
+# ------------------------------------------------------------------ 8. kesimpulan
+with tab[7]:
+    st.subheader("Kesimpulan: jawaban lima pertanyaan penelitian")
+    st.markdown("""
+| | Pertanyaan | Jawaban singkat |
+|---|---|---|
+| P1 | Kategori apa yang mendominasi? | **Game (78%)**, kebanyakan siaran live panjang. Views per video tertinggi: Hiburan. Engagement (like/view) tertinggi: Musik. |
+| P2 | Kapan waktu upload terbaik? | **Sore, 16.00–19.00 WIB** (puncak 17.00). Hari upload hampir tidak berpengaruh. Pola ini sama sejak 2022. |
+| P3 | Apakah durasi, judul, tag berpengaruh? | **Durasi paling berpengaruh**, polanya "U": 1–4 menit dan > 60 menit paling sering populer, 10–20 menit paling jarang. Judul pendek sedikit lebih baik. Tag hampir tidak berpengaruh. |
+| P4 | Seberapa cepat masuk dan berapa lama bertahan? | Median **17,5 jam** setelah upload sudah masuk; **75%** hanya bertahan 1 hari. |
+| P5 | Bisakah popularitas diprediksi? | **Ya.** Random Forest akurasi **84,4%**, AUC **0,895** (tebakan dasar 75%). Faktor utama: durasi, panjang deskripsi, jam upload, umur saat trending. |
+""")
+    st.markdown("#### Konteks dari dataset pendukung")
+    st.markdown(
+        "- **Jan–Sep 2022 (Kaggle/GitHub)** dan **Jul 2022 – Jun 2025 (Univ. Illinois)** menunjukkan daftar trending "
+        "yang stabil dan beragam: ±14–23 video baru per hari, bertahan 8–15 hari, Game hanya 11–15%.\n"
+        "- **Okt–Nov 2026 (data kami)** sangat berbeda: 146 video baru per hari, bertahan 1,3 hari, Game 78%.\n"
+        "- Perubahan ini terjadi setelah YouTube menghapus halaman Trending (21 Juli 2025). Jadi hasil penelitian "
+        "kami menggambarkan daftar *mostPopular* era baru dan tidak bisa langsung disamakan dengan penelitian "
+        "trending YouTube sebelum pertengahan 2025.\n"
+        "- Yang konsisten di semua periode: **jam upload sore** dan **hari upload yang merata**."
+    )
+    st.markdown("#### Rekomendasi untuk kreator")
+    st.markdown(
+        "1. Kreator game: siaran live panjang (> 1 jam) yang dimulai sore sampai malam paling sering masuk daftar.\n"
+        "2. Kreator non-game: video Musik/Hiburan pendek (1–4 menit) punya peluang populer tertinggi dan bertahan paling lama.\n"
+        "3. Hindari durasi tanggung 10–20 menit.\n"
+        "4. Judul ringkas (±55 karakter); menambah banyak tag tidak membantu.\n"
+        "5. 24 jam pertama menentukan: hampir semua video masuk daftar pada hari pertama."
+    )
+
+# ------------------------------------------------------------------ 9. data
+with tab[8]:
     st.subheader("Tabel fitur per video")
     cari = st.text_input("Cari judul atau channel")
     d = f

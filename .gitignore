@@ -6,3 +6,4 @@ __pycache__/
 dataset_pendukung/**/*.csv
 analisis/log_*.txt
 laporan/gambar/
+dataset_pendukung/**/*.tmp

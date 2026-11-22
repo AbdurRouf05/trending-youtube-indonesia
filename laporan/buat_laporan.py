@@ -4,7 +4,7 @@ Kartu #18: membuat laporan akhir (Word .docx) dari hasil di analisis/output/.
     python laporan/buat_laporan.py
 
 Butuh: python-docx, pandas, matplotlib. Jalankan setelah preprocessing_eda.py, modeling.py,
-dan perbandingan_2022.py supaya semua angka sama dengan hasil analisis terbaru.
+perbandingan_2022.py, dan tren_2022_2025.py supaya semua angka sama dengan hasil analisis terbaru.
 Hasil: laporan/Laporan_Akhir_Trending_YouTube_Indonesia.docx
 Setelah dibuka di Word: klik kanan Daftar Isi → Update Field, lalu lengkapi NIM / identitas kampus.
 """
@@ -56,6 +56,9 @@ importance = baca("model_feature_importance.csv")
 ring = baca("banding_ringkasan.csv").set_index("metrik")
 b_kat = baca("banding_kategori.csv")
 b_dur = baca("banding_durasi.csv")
+tren = baca("tren_ringkasan.csv").set_index("metrik")
+t_kat = baca("tren_kategori.csv")
+PERIODE = list(tren.columns)
 
 
 def angka(n, d=0):
@@ -354,17 +357,19 @@ def abstrak(L):
         f"pukul 12.00 WIB melalui YouTube Data API v3 (*chart=mostPopular*, *regionCode=ID*) selama {N_HARI} hari "
         f"({tgl(TGL_AWAL)} – {tgl(TGL_AKHIR)}), menghasilkan {angka(N_BARIS)} baris data dan {angka(N_VIDEO)} video "
         f"unik. Data diolah dengan Apache Spark: PySpark untuk pembersihan, rekayasa fitur, dan analisis eksploratif, "
-        f"serta Spark MLlib untuk model klasifikasi. Sebagai pembanding digunakan dataset trending Indonesia tahun 2022 "
-        f"(47.321 baris).")
+        f"serta Spark MLlib untuk model klasifikasi. Sebagai pembanding digunakan dua dataset pendukung: trending "
+        f"Indonesia Januari–September 2022 (47.321 baris) dan baris Indonesia dari Global YouTube Trending Dataset "
+        f"Juli 2022 – Juni 2025 (867.712 baris, disaring secara streaming dari arsip 77 GB).")
     L.p(f"Hasil menunjukkan daftar populer didominasi kategori Game ({persen(PCT_GAME)}), terutama siaran live "
         f"berdurasi panjang. Upload terbanyak terjadi pukul 16.00–19.00 WIB. Video masuk daftar dengan cepat "
         f"(median {angka(MED_JST, 1)} jam setelah upload) dan {persen(PCT_1HARI)} hanya bertahan satu hari. "
         f"Model Random Forest memprediksi video populer (views ≥ {angka(BATAS)}) dengan akurasi "
         f"{persen(RF['akurasi'])} dan AUC {angka(RF['auc_roc'], 3)}, lebih baik daripada Logistic Regression "
         f"(akurasi {persen(LR['akurasi'])}). Faktor terpenting adalah durasi video, diikuti panjang deskripsi, "
-        f"jam upload, dan umur video saat masuk trending. Dibandingkan tahun 2022, porsi Game naik dari 11% menjadi "
-        f"78% dan rata-rata lama bertahan turun dari 8,3 menjadi 1,3 hari, yang menunjukkan perubahan besar cara "
-        f"YouTube menyusun daftar populer setelah halaman Trending dihentikan pada 2025.")
+        f"jam upload, dan umur video saat masuk trending. Selama Juli 2022 – Juni 2025 daftar trending Indonesia "
+        f"stabil (Game 11–15%, video bertahan 11–15 hari), sedangkan pada 2026 porsi Game melonjak menjadi 78% dan "
+        f"rata-rata lama bertahan hanya 1,3 hari. Perubahan mendadak ini bertepatan dengan dihentikannya halaman "
+        f"Trending YouTube pada 21 Juli 2025.")
     L.p("**Kata kunci:** Big Data, Apache Spark, YouTube, trending, Random Forest, popularitas video.", indent=False)
 
 
@@ -383,7 +388,7 @@ def bab1(L):
         "yang dapat dijalankan di satu laptop maupun di klaster tanpa mengubah kode.")
     L.p("Pada Juli 2025 YouTube menghentikan halaman Trending publik. Daftar yang masih tersedia adalah daftar "
         "*mostPopular* melalui YouTube Data API v3. Penelitian ini sekaligus melihat seperti apa isi daftar tersebut "
-        "setelah perubahan itu, dengan membandingkannya dengan data trending Indonesia tahun 2022.")
+        "setelah perubahan itu, dengan membandingkannya dengan data trending Indonesia tahun 2022 sampai Juni 2025.")
 
     L.subbab("Rumusan Masalah")
     L.poin([
@@ -415,7 +420,8 @@ def bab1(L):
         "Jumlah dislike tidak tersedia karena disembunyikan dari API sejak Desember 2021.",
         "Views, like, dan komentar adalah nilai saat data diambil, bukan nilai akhir video.",
         "Label \"populer\" bersifat relatif terhadap video lain di dataset (persentil 75), bukan ukuran popularitas absolut.",
-        "Dataset pembanding tahun 2022 hanya dipakai untuk perbandingan deskriptif, tidak digabung untuk melatih model.",
+        "Dataset pembanding (2022 dan 2022–2025) hanya dipakai untuk perbandingan deskriptif, tidak digabung untuk "
+        "melatih model. Dataset 2022–2025 tidak memiliki kolom like dan durasi.",
     ])
 
     L.subbab("Manfaat")
@@ -482,7 +488,7 @@ def bab3(L):
         ["Sumber data", "YouTube Data API v3", "Daftar video mostPopular Indonesia"],
         ["Pengambil data", "Python 3 (pustaka bawaan)", "Script ambil_trending.py"],
         ["Penjadwal", "Coolify (Docker) di VPS", "Menjalankan script setiap hari 12.00 WIB"],
-        ["Pemrosesan", "Apache Spark 4.2 (PySpark)", "Cleaning, fitur, EDA, perbandingan 2022"],
+        ["Pemrosesan", "Apache Spark 4.2 (PySpark)", "Cleaning, fitur, EDA, perbandingan 2022, tren 2022–2025"],
         ["Machine learning", "Spark MLlib", "Random Forest, Logistic Regression, cross validation"],
         ["Visualisasi", "Matplotlib, Streamlit + Plotly", "Grafik laporan dan dashboard interaktif"],
         ["Kolaborasi", "GitHub, Kanban", "Versi kode dan pembagian tugas"],
@@ -503,9 +509,18 @@ def bab3(L):
         "(*trending_2022_1.csv*, 47.321 baris, 5.685 video unik, 246 hari, diambil sekitar pukul 13.00 WIB) dari "
         "repositori GitHub tmtsmrsl/TrendingYoutubeVideos, yang bersumber dari dataset Kaggle milik Hamdani. "
         "Dataset ini dipilih karena khusus Indonesia, memakai metode pengambilan yang sama, dan memiliki kolom like. "
-        "Dataset global dari University of Illinois (Goncalves & Ng, 2026) sempat dipertimbangkan, tetapi tidak "
-        "dipakai karena ukurannya ±26 GB terkompresi dan tidak memiliki kolom like. Nama kategori 2022 yang berbahasa "
-        "Inggris diterjemahkan ke nama kategori bahasa Indonesia yang dipakai API (*hl=id*).")
+        "Nama kategori 2022 yang berbahasa Inggris diterjemahkan ke nama kategori bahasa Indonesia yang dipakai API "
+        "(*hl=id*).")
+    L.p("Untuk melihat tren antartahun dipakai juga *Global YouTube Trending Dataset* dari University of Illinois "
+        "(Goncalves & Ng, 2026), berisi daftar trending 104 negara yang diambil empat kali sehari (00.00, 06.00, "
+        "12.00, dan 18.00 UTC) dari 1 Juli 2022 sampai 30 Juni 2025. Arsipnya berukuran 26,4 GB terkompresi "
+        "(*bzip2*) dan 77 GB setelah dibuka, berisi tabel *most_popular* (71,9 juta baris) dan tabel *tag*. Karena "
+        "ruang disk terbatas, arsip tidak diekstrak, tetapi dibaca secara *streaming* oleh script "
+        "*saring_indonesia_illinois.py* yang hanya menyimpan baris *region_code = ID*. Hasilnya 867.712 baris "
+        "snapshot dan 18.076 video unik Indonesia (911 MB), dan setelah itu arsip dihapus. Dataset ini tidak memiliki "
+        "kolom like dan durasi, sehingga perbandingannya terbatas pada kategori, waktu upload, views, komentar, "
+        "lama trending, judul, tag, dan bahasa audio. Kode kategori diubah ke nama kategori bahasa Indonesia, dan "
+        "waktu UTC diubah ke WIB.")
 
     L.subbab("Pembersihan Data")
     L.poin([
@@ -674,11 +689,65 @@ def bab4(L):
         "penelitian trending YouTube sebelum 2025. Median views kedua periode juga tidak dibandingkan langsung, karena "
         "video 2022 diamati rata-rata delapan hari sehingga views terakhirnya jauh lebih besar.")
 
+    L.subbab("Tren Trending Indonesia Juli 2022 – Juni 2025")
+    t = tren
+    P = PERIODE
+
+    def baris(label, kunci, d=0, akhiran=""):
+        return [label] + ["–" if pd.isna(t.loc[kunci, p]) else angka(float(t.loc[kunci, p]), d) + akhiran for p in P]
+
+    L.p("Data Illinois dikelompokkan per periode berdasarkan tanggal pertama video masuk trending, lalu "
+        "dibandingkan dengan data penelitian ini. Pengolahan dilakukan oleh *analisis/tren_2022_2025.py* (PySpark).")
+    L.tabel("Ringkasan trending Indonesia per periode", ["Metrik"] + [p.replace(" (", "\n(") for p in P], [
+        baris("Jumlah hari", "jumlah_hari"),
+        baris("Video unik", "video_unik"),
+        baris("Video baru per hari", "video_baru_per_hari", 1),
+        baris("Rata-rata lama trending (hari)", "rata_lama_trending_hari", 1),
+        baris("Median jam sampai trending", "median_jam_sampai_trending", 1),
+        baris("Median komentar per 1.000 views", "median_komentar_per_1000_view", 2),
+        baris("Median panjang judul", "median_panjang_judul"),
+        baris("Median jumlah tag", "median_jumlah_tag"),
+        baris("Audio bahasa Indonesia", "persen_audio_indonesia", 1, "%"),
+        baris("Kategori Game", "persen_game", 1, "%"),
+    ], lebar=[4.5, 2.1, 2.1, 2.1, 2.1, 2.1], ukuran=9)
+    L.gambar(os.path.join(OUT, "grafik_tren_kategori.png"), "Porsi kategori video trending Indonesia per periode")
+    L.gambar(os.path.join(OUT, "grafik_tren_bulanan_kategori.png"),
+             "Porsi kategori per bulan, Juli 2022 – Juni 2025 dan Oktober–November 2026")
+    L.gambar(os.path.join(OUT, "grafik_tren_jam_upload.png"), "Distribusi jam upload video trending per periode")
+    tk = t_kat.pivot_table(index="category_name", columns="periode", values="persen").fillna(0)
+    L.p(f"Selama tiga tahun, daftar trending Indonesia relatif stabil. Setiap hari hanya "
+        f"{angka(float(t.loc['video_baru_per_hari', P[3]]))}–{angka(float(t.loc['video_baru_per_hari', P[0]]))} video "
+        f"baru yang masuk, dan video bertahan rata-rata {angka(float(t.loc['rata_lama_trending_hari', P[0]]))}–"
+        f"{angka(float(t.loc['rata_lama_trending_hari', P[2]]))} hari. Kategorinya beragam dan berubah pelan: Hiburan "
+        f"turun dari {angka(tk.loc['Hiburan', P[0]], 1)}% menjadi {angka(tk.loc['Hiburan', P[3]], 1)}%, Musik dari "
+        f"{angka(tk.loc['Musik', P[0]], 1)}% menjadi {angka(tk.loc['Musik', P[3]], 1)}%, sedangkan Olahraga "
+        f"({angka(tk.loc['Olahraga', P[3]], 1)}%), Blog & Orang ({angka(tk.loc['Blog & Orang', P[3]], 1)}%), dan Game "
+        f"({angka(tk.loc['Game', P[3]], 1)}%) naik. Sekitar separuh video memakai audio bahasa Indonesia dan ±7–9% "
+        f"bahasa Korea. Channel yang paling sering muncul bergeser dari stasiun televisi (RCTI, TRANS7, Indosiar) "
+        f"pada 2022 ke kreator seperti Dhot Design dan Windah Basudara pada 2023–2024. Median jumlah tag per video "
+        f"juga turun terus dari {angka(float(t.loc['median_jumlah_tag', P[0]]))} (2022) ke "
+        f"{angka(float(t.loc['median_jumlah_tag', P[3]]))} (2025) dan {angka(float(t.loc['median_jumlah_tag', P[4]]))} "
+        f"(2026), sejalan dengan temuan P3 bahwa tag tidak berpengaruh pada popularitas.")
+    L.p(f"Data penelitian ini (Oktober–November 2026) tidak melanjutkan tren tersebut, tetapi putus secara "
+        f"mendadak: {angka(float(t.loc['video_baru_per_hari', P[4]]))} video baru per hari, lama trending "
+        f"{angka(float(t.loc['rata_lama_trending_hari', P[4]]), 1)} hari, dan Game {angka(tk.loc['Game', P[4]], 1)}%. "
+        f"Hingga Juni 2025 tidak terlihat tanda kenaikan Game sebesar itu. Pada 10 Juli 2025 YouTube mengumumkan "
+        f"bahwa halaman Trending dan daftar Trending Now dihapus mulai 21 Juli 2025 dan diganti YouTube Charts per "
+        f"kategori, sedangkan halaman Gaming tetap menjadi tempat video game yang sedang tren (TechCrunch, 2025). "
+        f"Waktu perubahan ini tepat berada di antara akhir data Illinois dan awal data penelitian ini, sehingga "
+        f"penjelasan paling kuat untuk perbedaan tersebut adalah perubahan cara YouTube menyusun daftar "
+        f"*mostPopular*, bukan perubahan selera penonton. Temuan yang tetap konsisten di semua periode adalah jam "
+        f"upload favorit pada sore hari (±16.00–19.00 WIB) dan hari upload yang merata.")
+    L.p("Keterbatasan perbandingan ini: data Illinois diambil empat kali sehari sedangkan data penelitian ini "
+        "sekali sehari (lama trending dihitung dari jumlah tanggal berbeda agar tetap sebanding), median views tidak "
+        "sebanding karena lama pengamatan berbeda, dan tidak ada data antara Juli 2025 dan September 2026.")
+
     L.subbab("Dashboard Visualisasi")
-    L.p("Hasil analisis disajikan dalam dashboard interaktif berbasis Streamlit (*dashboard/app.py*) dengan tujuh "
+    L.p("Hasil analisis disajikan dalam dashboard interaktif berbasis Streamlit (*dashboard/app.py*) dengan sembilan "
         "tab: Kategori (P1), Waktu upload (P2, termasuk peta panas hari × jam), Durasi/judul/tag (P3), Lama trending "
-        "(P4), Model prediksi (P5: metrik, feature importance, confusion matrix), Pembanding 2022, dan Data (tabel "
-        "per video yang dapat dicari dan diunduh). Sidebar menyediakan filter kategori dan rentang tanggal. Dashboard "
+        "(P4), Model prediksi (P5: metrik, feature importance, confusion matrix), Pembanding 2022, Tren 2022–2026 "
+        "(grafik per periode dan per bulan, channel dan tag teratas), Kesimpulan, dan Data (tabel per video yang "
+        "dapat dicari dan diunduh). Sidebar menyediakan filter kategori dan rentang tanggal. Dashboard "
         "dijalankan dengan perintah *streamlit run dashboard/app.py*.")
 
 
@@ -698,8 +767,11 @@ def bab5(L):
         f"**P5:** Popularitas dapat diprediksi. Random Forest mencapai akurasi {persen(RF['akurasi'])} dan AUC "
         f"{angka(RF['auc_roc'], 3)}, jauh lebih baik daripada Logistic Regression. Faktor terpenting adalah durasi, "
         f"panjang deskripsi, jam upload, dan umur video saat masuk trending.",
-        "**Pembanding:** Dibandingkan tahun 2022, daftar populer 2026 jauh lebih didominasi Game dan video panjang, "
-        "serta berganti jauh lebih cepat. Ini menunjukkan dampak besar dihentikannya halaman Trending pada 2025.",
+        "**Pembanding:** Data 2022 dan Juli 2022 – Juni 2025 menunjukkan daftar trending yang stabil dan beragam "
+        "(Game 11–15%, video bertahan 8–15 hari). Daftar populer 2026 jauh lebih didominasi Game dan video panjang, "
+        "serta berganti hampir setiap hari. Perubahan mendadak ini terjadi setelah halaman Trending dihapus pada 21 "
+        "Juli 2025, sehingga hasil penelitian ini menggambarkan daftar *mostPopular* era baru. Pola jam upload sore "
+        "hari konsisten di semua periode.",
     ])
     L.subbab("Saran")
     L.poin([
@@ -710,8 +782,8 @@ def bab5(L):
         "trending lebih akurat, dan kumpulkan lebih lama (beberapa bulan) untuk melihat pola musiman.",
         "**Fitur tambahan:** tambahkan statistik channel (jumlah subscriber), penanda siaran live, bahasa judul, dan "
         "analisis teks judul (TF-IDF) untuk meningkatkan akurasi model.",
-        "**Skala:** jalankan pipeline yang sama di klaster Spark untuk dataset multi-negara (misalnya Global YouTube "
-        "Trending Dataset 2022–2025) agar perbandingan antarnegara dan antartahun lebih lengkap.",
+        "**Skala:** jalankan pipeline yang sama di klaster Spark untuk seluruh 104 negara Global YouTube Trending "
+        "Dataset (77 GB) agar terlihat apakah perubahan setelah Juli 2025 juga terjadi di negara lain.",
     ])
 
 
@@ -731,6 +803,8 @@ def pustaka(L):
         "Machine learning in Apache Spark. *Journal of Machine Learning Research*, 17(34), 1–7.",
         "tmtsmrsl. (2022). *TrendingYoutubeVideos: An analysis about trending YouTube videos in Indonesia* [Repositori "
         "GitHub]. https://github.com/tmtsmrsl/TrendingYoutubeVideos",
+        "TechCrunch. (2025, 10 Juli). *YouTube is getting rid of its Trending page and Trending Now list*. "
+        "https://techcrunch.com/2025/07/10/youtube-is-getting-rid-of-its-trending-page-and-trending-now-list",
         "Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley.",
         "Zaharia, M., Xin, R. S., Wendell, P., Das, T., Armbrust, M., Dave, A., ... & Stoica, I. (2016). Apache Spark: "
         "A unified engine for big data processing. *Communications of the ACM*, 59(11), 56–65.",
@@ -751,10 +825,11 @@ def lampiran(L):
     L.kode(
         "pengumpulan_data/ambil_trending.py   # ambil data harian dari YouTube Data API\n"
         "pengumpulan_data/data/               # trending_YYYY-MM-DD.csv (28 file)\n"
-        "dataset_pendukung/                   # dataset trending Indonesia 2022\n"
+        "dataset_pendukung/                   # dataset 2022 + saring_indonesia_illinois.py\n"
         "analisis/preprocessing_eda.py        # #09–#13 cleaning, fitur, EDA, label (PySpark)\n"
         "analisis/modeling.py                 # #14–#15 Random Forest & Logistic Regression (MLlib)\n"
         "analisis/perbandingan_2022.py        # #08 perbandingan 2022 vs 2026 (PySpark)\n"
+        "analisis/tren_2022_2025.py           # #08 tren Illinois 2022–2025 vs 2026 (PySpark)\n"
         "analisis/output/                     # tabel & grafik hasil\n"
         "dashboard/app.py                     # #16 dashboard Streamlit\n"
         "laporan/buat_laporan.py              # #18 membuat laporan ini\n"
@@ -764,6 +839,7 @@ def lampiran(L):
         "python analisis/preprocessing_eda.py\n"
         "python analisis/modeling.py\n"
         "python analisis/perbandingan_2022.py\n"
+        "python analisis/tren_2022_2025.py\n"
         "streamlit run dashboard/app.py")
     L.doc.add_heading("Lampiran C. Potongan Kode Inti", level=2)
     L.p("Konversi durasi ISO 8601 ke detik dengan PySpark:", indent=False)
