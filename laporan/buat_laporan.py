@@ -744,10 +744,10 @@ def bab4(L):
 
     L.subbab("Dashboard Visualisasi")
     L.p("Hasil analisis disajikan dalam dashboard interaktif berbasis Streamlit (*dashboard/app.py*) dengan sembilan "
-        "tab: Kategori (P1), Waktu upload (P2, termasuk peta panas hari × jam), Durasi/judul/tag (P3), Lama trending "
+        "tab: Ringkasan (jawaban singkat P1–P5 dan saran untuk kreator), Kategori (P1), Waktu upload (P2, termasuk peta panas hari × jam), Durasi/judul/tag (P3), Lama trending "
         "(P4), Model prediksi (P5: metrik, feature importance, confusion matrix), Pembanding 2022, Tren 2022–2026 "
-        "(grafik per periode dan per bulan, channel dan tag teratas), Kesimpulan, dan Data (tabel per video yang "
-        "dapat dicari dan diunduh). Sidebar menyediakan filter kategori dan rentang tanggal. Dashboard "
+        "(grafik per periode dan per bulan, channel dan tag teratas), dan Data (tabel per video yang "
+        "dapat dicari dan diunduh). Setiap tab dibuka dengan kotak 'jawaban singkat', lalu grafik dengan judul berupa pertanyaan, warna kategori yang konsisten, dan sorotan biru pada bagian terpenting. Sidebar menyediakan filter kategori dan rentang tanggal. Dashboard "
         "dijalankan dengan perintah *streamlit run dashboard/app.py*.")
 
 

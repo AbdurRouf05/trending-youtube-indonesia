@@ -328,7 +328,7 @@ def s_penutup(pdf):
                                   fc="#22252b", ec="none"))
     s.ax.text(W / 2, 4.65, "streamlit run dashboard/app.py", fontsize=16, color="white", ha="center", va="center",
               family="monospace")
-    s.ax.text(W / 2, 5.5, "9 tab: Kategori · Waktu · Durasi/judul/tag · Lama trending · Model · Pembanding 2022 · Tren 2022–2026 · Kesimpulan · Data",
+    s.ax.text(W / 2, 5.5, "9 tab: Ringkasan · Kategori · Waktu · Durasi/judul/tag · Lama trending · Model · Pembanding 2022 · Tren 2022–2026 · Data",
               fontsize=12.5, color=INK2, ha="center", va="center")
     s.ax.text(W / 2, 6.2, "github.com/AbdurRouf05/trending-youtube-indonesia", fontsize=15, color=BIRU,
               ha="center", va="center")

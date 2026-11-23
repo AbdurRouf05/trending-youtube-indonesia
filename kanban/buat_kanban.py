@@ -177,9 +177,9 @@ DETAIL_3 = [
     ]),
     (16, "lap", "Dashboard visualisasi", [
         ("File", "dashboard/app.py (Streamlit + Plotly). Jalankan: streamlit run dashboard/app.py"),
-        ("Isi", "9 tab: Kategori, Waktu upload, Durasi/judul/tag, Lama trending, Model, Pembanding 2022, "
-                "Tren 2022–2026, Kesimpulan, Data. Filter kategori & tanggal."),
-        ("Bukti", "Selesai 19 Nov, tab Tren & Kesimpulan ditambah 23 Nov."),
+        ("Isi", "9 tab: Ringkasan, Kategori, Waktu upload, Durasi/judul/tag, Lama trending, Model, "
+                "Pembanding 2022, Tren 2022–2026, Data. Filter kategori & tanggal."),
+        ("Bukti", "Selesai 19 Nov; 23 Nov ditambah tab Tren dan tampilan dirapikan (tab Ringkasan di depan)."),
     ]),
     (17, "lap", "Interpretasi hasil", [
         ("Isi", "Jawaban P1–P5, perbandingan 2022 vs 2026, tren 2022–2025, saran kreator, keterbatasan."),
