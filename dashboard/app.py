@@ -37,7 +37,7 @@ NAMA_FITUR = {
     "upload_akhir_pekan": "Upload akhir pekan", "is_hd": "Video HD", "komentar_dimatikan": "Komentar dimatikan",
 }
 
-st.set_page_config(page_title="Trending YouTube Indonesia", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Trending YouTube Indonesia", page_icon=":material/bar_chart:", layout="wide")
 st.markdown("""
 <style>
 .block-container {padding-top: 2.2rem; max-width: 1400px;}
@@ -140,23 +140,39 @@ ev = baca("model_evaluasi.csv")
 imp = baca("model_feature_importance.csv")
 
 # ------------------------------------------------------------------ sidebar
-st.sidebar.markdown("## 🔎 Filter")
-st.sidebar.caption("Berlaku untuk tab Kategori sampai Model dan tab Data (data 2026). "
-                   "Tab Ringkasan, Pembanding 2022, dan Tren 2022–2026 selalu memakai seluruh data.")
 kategori_semua = fitur["category_name"].value_counts().index.tolist()
-mode = st.sidebar.radio("Kategori", ["Semua kategori", "Pilih sendiri"], horizontal=True)
-pilih_kat = kategori_semua if mode == "Semua kategori" else st.sidebar.multiselect(
-    "Pilih kategori", kategori_semua, default=kategori_semua[:2])
+jumlah_kat = fitur["category_name"].value_counts()
 tgl_min, tgl_max = fitur["tanggal_pertama_trending"].min().date(), fitur["tanggal_pertama_trending"].max().date()
-rentang = st.sidebar.date_input("Tanggal pertama masuk daftar", (tgl_min, tgl_max), min_value=tgl_min, max_value=tgl_max,
+if "kat" not in st.session_state:
+    st.session_state.kat = kategori_semua
+    st.session_state.tgl = (tgl_min, tgl_max)
+
+
+def reset_filter():
+    st.session_state.kat = kategori_semua
+    st.session_state.tgl = (tgl_min, tgl_max)
+
+
+st.sidebar.markdown("## :material/filter_alt: Filter")
+st.sidebar.caption("Awalnya semua data dipakai. Klik kategori untuk mematikan atau menyalakannya.")
+pilih_kat = st.sidebar.pills("Kategori", kategori_semua, selection_mode="multi", key="kat",
+                             format_func=lambda k: f"{k} ({angka(jumlah_kat[k])})")
+if not pilih_kat:
+    st.sidebar.info("Tidak ada kategori dipilih, jadi semua kategori ditampilkan.", icon=":material/info:")
+    pilih_kat = kategori_semua
+rentang = st.sidebar.date_input("Tanggal pertama masuk daftar", key="tgl", min_value=tgl_min, max_value=tgl_max,
                                 format="DD/MM/YYYY")
 if isinstance(rentang, tuple) and len(rentang) == 2:
     awal, akhir = pd.Timestamp(rentang[0]), pd.Timestamp(rentang[1])
 else:
     awal, akhir = pd.Timestamp(tgl_min), pd.Timestamp(tgl_max)
 f = fitur[fitur["category_name"].isin(pilih_kat) & fitur["tanggal_pertama_trending"].between(awal, akhir)]
+st.sidebar.button("Tampilkan semua lagi", icon=":material/restart_alt:", on_click=reset_filter,
+                  width="stretch", disabled=len(f) == len(fitur))
 st.sidebar.progress(len(f) / len(fitur), text=f"{angka(len(f))} dari {angka(len(fitur))} video")
 st.sidebar.markdown("---")
+st.sidebar.caption("Filter berlaku untuk tab Kategori sampai Model, dan tab Data. Tab Ringkasan, "
+                   "Pembanding 2022, dan Tren 2022–2026 selalu memakai seluruh data.")
 st.sidebar.markdown("**Tentang data**")
 st.sidebar.caption("Daftar video terpopuler YouTube Indonesia, diambil lewat YouTube Data API v3 "
                    "(`chart=mostPopular`, `regionCode=ID`) setiap hari pukul 12.00 WIB, 23 Okt – 19 Nov 2026. "
@@ -168,7 +184,7 @@ if f.empty:
     st.stop()
 
 # ------------------------------------------------------------------ header
-st.title("📊 Analisis Trending YouTube Indonesia")
+st.title(":material/bar_chart: Analisis Trending YouTube Indonesia")
 st.markdown("Apa yang membuat video masuk daftar terpopuler YouTube Indonesia, dan bisakah popularitasnya "
             "diprediksi? Mulai dari tab **Ringkasan**, lalu buka tab lain untuk detail tiap pertanyaan.")
 n_hari = gabungan["trending_date"].nunique() if gabungan is not None else 28
@@ -181,8 +197,10 @@ k[3].metric("Like per 100 views", angka(f["rasio_like_view"].median() * 100, 2),
             help="Median rasio like dibagi views, dikali 100.")
 k[4].metric("Lama di daftar (rata-rata)", f"{angka(f['lama_trending_hari'].mean(), 1)} hari")
 
-tab = st.tabs(["🏠 Ringkasan", "🎮 Kategori", "🕔 Waktu upload", "⏱️ Durasi, judul & tag", "📈 Lama trending",
-               "🤖 Model prediksi", "🔁 Pembanding 2022", "📅 Tren 2022–2026", "🗂️ Data"])
+tab = st.tabs([":material/home: Ringkasan", ":material/category: Kategori", ":material/schedule: Waktu upload",
+               ":material/timer: Durasi, judul & tag", ":material/trending_up: Lama trending",
+               ":material/model_training: Model prediksi", ":material/compare_arrows: Pembanding 2022",
+               ":material/timeline: Tren 2022–2026", ":material/table_view: Data"])
 
 # ------------------------------------------------------------------ 0. ringkasan
 with tab[0]:
@@ -196,20 +214,20 @@ with tab[0]:
     kartu = [
         ("P1", "Kategori apa yang mendominasi?", f"Game {angka(porsi.iloc[0])}%",
          "Kebanyakan siaran live game yang panjang. Views per video tertinggi: Hiburan. Like per views tertinggi: Musik.",
-         "🎮 Kategori"),
+         "Kategori"),
         ("P2", "Kapan waktu upload terbaik?", "Sore, 16.00–19.00 WIB",
          f"{angka(sore)}% video diunggah di jam ini, puncaknya {jam_top:02d}.00. Hari upload hampir tidak berpengaruh.",
-         "🕔 Waktu upload"),
+         "Waktu upload"),
         ("P3", "Apakah durasi, judul, dan tag berpengaruh?", "Durasi paling berpengaruh",
          "Video 1–4 menit dan > 60 menit paling sering populer; 10–20 menit paling jarang. Judul pendek sedikit lebih baik; "
-         "tag hampir tidak berpengaruh.", "⏱️ Durasi, judul & tag"),
+         "tag hampir tidak berpengaruh.", "Durasi, judul & tag"),
         ("P4", "Seberapa cepat masuk dan berapa lama bertahan?",
          f"{angka(semua['jam_sampai_trending'].median(), 1)} jam setelah upload",
-         f"Itu waktu median sampai masuk daftar. {angka(satu_hari)}% video hanya bertahan 1 hari.", "📈 Lama trending"),
+         f"Itu waktu median sampai masuk daftar. {angka(satu_hari)}% video hanya bertahan 1 hari.", "Lama trending"),
         ("P5", "Bisakah popularitas diprediksi?",
          f"Ya, akurasi {angka(rf['akurasi'] * 100)}%" if rf is not None else "Ya",
          f"Random Forest, AUC {angka(rf['auc_roc'], 2)}. Faktor terpenting: {top_fitur.lower()}, panjang deskripsi, "
-         f"jam upload." if rf is not None else "", "🤖 Model prediksi"),
+         f"jam upload." if rf is not None else "", "Model prediksi"),
     ]
     st.markdown("### Jawaban lima pertanyaan penelitian")
     st.markdown('<div class="grid">' + "".join(
@@ -217,11 +235,11 @@ with tab[0]:
         f'<div class="d">{d}</div><div class="t">Detail: tab {t}</div></div>' for p, q, a, d, t in kartu) + "</div>",
         unsafe_allow_html=True)
 
-    awas("<b>⚠️ Konteks penting.</b> Data trending Indonesia 2022–2025 menunjukkan daftar yang stabil dan beragam: "
+    awas("<b>Konteks penting.</b> Data trending Indonesia 2022–2025 menunjukkan daftar yang stabil dan beragam: "
          "±14–21 video baru per hari, bertahan 11–15 hari, Game hanya 11–15%. Data kami (Okt–Nov 2026) sangat berbeda: "
          "146 video baru per hari, bertahan 1,3 hari, Game 78%. Perubahan ini terjadi setelah YouTube "
          "<b>menghapus halaman Trending pada 21 Juli 2025</b>. Jadi hasil kami menggambarkan daftar <i>Most Popular</i> "
-         "versi baru. Detail di tab 📅 Tren 2022–2026.")
+         "versi baru. Detail di tab Tren 2022–2026.")
 
     st.markdown("### Saran untuk kreator")
     saran = [
@@ -712,5 +730,5 @@ with tab[8]:
             "lama_trending_hari": "Hari di daftar", "rank_terbaik": "Peringkat terbaik",
             "populer": st.column_config.CheckboxColumn("Populer"),
             "link": st.column_config.LinkColumn("Video", display_text="Buka")})
-    st.download_button("⬇️ Unduh semua kolom (CSV)", d.drop(columns="link").to_csv(index=False).encode("utf-8-sig"),
-                       "fitur_video_filter.csv", "text/csv")
+    st.download_button("Unduh semua kolom (CSV)", d.drop(columns="link").to_csv(index=False).encode("utf-8-sig"),
+                       "fitur_video_filter.csv", "text/csv", icon=":material/download:")
