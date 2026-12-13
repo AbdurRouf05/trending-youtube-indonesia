@@ -1,5 +1,5 @@
 """
-Membuat ulang Kanban_Trending_YouTube.pdf dari data kartu di file ini.
+Membuat ulang kanban/Kanban_Trending_YouTube.pdf dari data kartu di file ini.
 
 Cara pakai (dari root repo, butuh matplotlib dan pypdf):
     python kanban/buat_kanban.py
@@ -21,11 +21,11 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 from pypdf import PdfReader, PdfWriter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PDF = os.path.join(ROOT, "Kanban_Trending_YouTube.pdf")
+PDF = os.path.join(ROOT, "kanban", "Kanban_Trending_YouTube.pdf")
 HAL_CARA = 2  # indeks halaman "Cara Membuat Kanban di Kertas" di PDF lama
 
 W, H = 11.69, 8.27
-TGL = "23 November 2026"
+TGL = "1 Desember 2026"
 WARNA = {"plan": "#FFF3A6", "data": "#C2E2FB", "prep": "#CBF1C6", "model": "#FFCADF", "lap": "#FFD9A6"}
 
 # (no, fase, judul, keterangan, pic_tgl, catatan, kolom)
@@ -38,7 +38,7 @@ K = [
     (6, "data", "Script ambil data trending", "Python + YouTube Data API, regionCode=ID", "PIC: Rouf · Tgl: 23 Okt", "CSV pertama: 193 video", "done"),
     (7, "data", "Jadwal ambil data harian", "Otomatis tiap hari 12.00 WIB (Coolify VPS)", "PIC: Rouf · Tgl: 19 Nov", "28 file (23 Okt–19 Nov), tidak ada yang bolong", "done"),
     (8, "data", "Cari dataset pendukung", "Indonesia 2022 (Kaggle) + Illinois Jul 2022–Jun 2025", "PIC: Rouf · Tgl: 23 Nov", "47 rb + 868 rb baris Indonesia", "done"),
-    (9, "data", "Simpan data ke storage", "Gabungkan file harian ke HDFS / Google Drive", "PIC: Rouf · Tgl: ____", "data_gabungan.csv siap; tinggal upload ke Drive", "doing"),
+    (9, "data", "Simpan data ke storage", "Gabungkan file harian ke HDFS / Google Drive", "PIC: Rouf · Tgl: 1 Des", "data_gabungan.csv di Google Drive", "done"),
     (10, "prep", "Cleaning data", "Hapus duplikat, format durasi, tanggal & tag", "PIC: Rafi · Tgl: 10 Nov", "5.432 baris bersih (28 hari)", "done"),
     (11, "prep", "Feature engineering", "Jam upload, rasio like/view, panjang judul, jumlah tag", "PIC: Rafi · Tgl: 10 Nov", "4.081 video unik", "done"),
     (12, "prep", "EDA dengan PySpark", "Kategori terpopuler, jam upload terbaik, durasi", "PIC: Rafi · Tgl: 10 Nov", "6 tabel + 3 grafik", "done"),
@@ -47,22 +47,21 @@ K = [
     (15, "model", "Evaluasi model", "Akurasi, precision, recall, F1-score", "PIC: Akmal · Tgl: 10 Nov", "RF: akurasi 84%, AUC 0,90", "done"),
     (16, "lap", "Dashboard visualisasi", "Streamlit + Plotly", "PIC: Iklimatul · Tgl: 23 Nov", "dashboard/app.py (9 tab)", "done"),
     (17, "lap", "Interpretasi hasil", "Simpulkan faktor penentu popularitas", "PIC: Adam · Tgl: 23 Nov", "Interpretasi_Hasil.md + tren 2022–2025", "done"),
-    (18, "lap", "Laporan akhir", "Bab 1–5 + lampiran kode", "PIC: Iklimatul · Tgl: 23 Nov", "laporan/*.docx; isi NIM", "done"),
+    (18, "lap", "Laporan akhir", "Bab 1–5 + lampiran kode", "PIC: Iklimatul · Tgl: 23 Nov", "laporan/*.docx + NIM", "done"),
     (19, "lap", "Slide presentasi", "Maks. 10–12 slide", "PIC: Iklimatul · Tgl: 23 Nov", "13 slide PDF + naskah", "done"),
-    (20, "lap", "Latihan & demo", "Gladi presentasi + demo dashboard", "PIC: Semua · Tgl: ____", "Latihan pakai naskah", "todo"),
 ]
 
 # Catatan progres di tabel halaman 2
 CAT = {
     4: "Selesai 23 Okt", 5: "Selesai 23 Okt", 6: "Selesai 23 Okt (193 video)",
     7: "28 file, 23 Okt–19 Nov", 8: "2022 + Illinois 2022–25, 23 Nov",
-    9: "Tinggal upload ke Drive", 10: "Diulang 19 Nov (28 hari)", 11: "Diulang 19 Nov", 12: "Diulang 19 Nov",
+    9: "Selesai 1 Des (Google Drive)", 10: "Diulang 19 Nov (28 hari)", 11: "Diulang 19 Nov", 12: "Diulang 19 Nov",
     13: "Diulang 19 Nov", 14: "Diulang 19 Nov", 15: "Diulang 19 Nov", 16: "Diperbarui 23 Nov (9 tab)",
-    17: "Diperbarui 23 Nov", 18: "Diperbarui 23 Nov (isi NIM)", 19: "Diperbarui 23 Nov", 20: "Sebelum presentasi",
+    17: "Diperbarui 23 Nov", 18: "NIM diisi 1 Des", 19: "Diperbarui 23 Nov",
 }
-CATATAN_BAWAH = ("Catatan: pengambilan data selesai 19 Nov (28 hari, 23 Okt–19 Nov, tanpa hari bolong); scheduled task di VPS boleh dihentikan. "
-                 "Semua analisis sudah dijalankan ulang dengan data 28 hari; 23 Nov ditambah tren 2022–2025 dari dataset Illinois. Sisa: upload data_gabungan.csv ke Drive (#09), "
-                 "lengkapi NIM & identitas kampus di laporan, lalu latihan presentasi & demo dashboard (#20).")
+CATATAN_BAWAH = ("Catatan: semua 19 kartu selesai per 1 Desember 2026. Data diambil 28 hari (23 Okt–19 Nov, tanpa hari bolong); "
+                 "data_gabungan.csv sudah disimpan di Google Drive (#09). Analisis dijalankan dengan data 28 hari + tren 2022–2025 dari dataset Illinois. "
+                 "Laporan dan slide sudah berisi nama lengkap & NIM semua anggota.")
 
 KET = ["Tentukan ketua dan bagi peran anggota", "Sepakati topik trending YouTube Indonesia", "Rumuskan judul proyek",
        "5 pertanyaan: kategori, jam upload, durasi/judul/tag, lama trending, prediksi populer",
@@ -72,11 +71,10 @@ KET = ["Tentukan ketua dan bagi peran anggota", "Sepakati topik trending YouTube
        "Jam & hari upload, rasio like/view, panjang judul, jumlah tag, lama trending", "Statistik deskriptif dan grafik awal",
        "Tentukan kriteria \"populer\" (views di atas persentil 75)", "Random Forest / Logistic Regression di Spark MLlib",
        "Akurasi, precision, recall, F1-score, feature importance", "Streamlit + Plotly, filter kategori & tanggal",
-       "Simpulkan faktor penentu popularitas video", "Bab 1–5 + lampiran kode", "10–12 slide", "Gladi presentasi dan demo dashboard"]
+       "Simpulkan faktor penentu popularitas video", "Bab 1–5 + lampiran kode", "10–12 slide"]
 BUKTI = ["Daftar nama & peran", "Topik tercatat", "Judul final", "Rumusan_Masalah.md", "API key berfungsi", "trending_2026-10-23.csv",
          "Kumpulan file harian", "Dataset terunduh", "Satu dataset terpusat", "Dataset bersih", "Tabel fitur", "Tabel EDA + grafik",
-         "Kolom label", "Model terlatih", "Tabel hasil evaluasi", "Link dashboard", "Poin kesimpulan", "File laporan", "File slide",
-         "Siap presentasi"]
+         "Kolom label", "Model terlatih", "Tabel hasil evaluasi", "Link dashboard", "Poin kesimpulan", "File laporan", "File slide"]
 
 DETAIL_1 = [
     (1, "plan", "Bentuk kelompok", [
@@ -189,7 +187,7 @@ DETAIL_3 = [
     (18, "lap", "Laporan akhir", [
         ("File", "laporan/Laporan_Akhir_Trending_YouTube_Indonesia.docx, dibuat oleh laporan/buat_laporan.py."),
         ("Isi", "Ringkasan, Bab 1–5 (termasuk tren 2022–2025), pustaka, lampiran (tugas, cara menjalankan, kode)."),
-        ("Sisa", "Isi NIM & identitas kampus; Update Field daftar isi di Word."),
+        ("Anggota", "Nama lengkap & NIM semua anggota sudah diisi."),
     ]),
     (19, "lap", "Slide presentasi", [
         ("File", "presentasi/Presentasi_Akhir_Trending_YouTube.pdf + naskah, dibuat oleh buat_presentasi_akhir.py."),
@@ -327,7 +325,7 @@ def main():
         halaman_detail(pdf, "Detail Kartu Done", f"Penjelasan singkat setiap kartu yang sudah selesai (per {TGL}). {repo}",
                        DETAIL_1, 2.15)
         halaman_detail(pdf, "Detail Kartu Done (lanjutan) – Hasil Analisis",
-                       f"Kartu #10–#15 selesai 10 Nov dan dijalankan ulang {TGL} dengan data lengkap 28 hari (23 Okt–19 Nov).",
+                       f"Kartu #10–#15 selesai 10 Nov dan dijalankan ulang 19 Nov dengan data lengkap 28 hari (23 Okt–19 Nov).",
                        DETAIL_2, 2.6)
         halaman_detail(pdf, "Detail Kartu Done (lanjutan) – Data, Pembanding & Hasil Akhir",
                        f"Kartu yang selesai setelah 10 Nov (per {TGL}).", DETAIL_3, 2.75)

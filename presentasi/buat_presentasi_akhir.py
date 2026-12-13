@@ -31,6 +31,9 @@ t_kat = (pd.read_csv(os.path.join(OUT, "tren_kategori.csv"), encoding="utf-8-sig
          .pivot_table(index="category_name", columns="periode", values="persen").fillna(0))
 PERIODE = list(tren.columns)
 N_IL = 867712
+ANGGOTA = [("Adam Paundra Mahmud (ketua)", "223140110"), ("Abd. Rouf", "223140118"),
+           ("Ahmad Rafi Hidayattullah", "223140143"), ("Akmal Isyroqun Najah", "223140101"),
+           ("Iklimatul Maulidia", "223140156")]
 
 BINS = [-1, 60, 240, 600, 1200, 3600, float("inf")]
 LABEL_DUR = ["≤ 1 mnt", "1–4 mnt", "4–10 mnt", "10–20 mnt", "20–60 mnt", "> 60 mnt"]
@@ -47,13 +50,19 @@ def r(metrik, th, d=1):
 def s_judul(pdf):
     s = Slide(None)
     ax = s.ax
-    ax.text(.9, 2.0, "Analisis Data Trending YouTube Indonesia", fontsize=36, weight="bold", color=INK, va="top")
-    s.teks(.9, 2.9, "untuk Mengidentifikasi Faktor Penentu Popularitas Video Menggunakan Apache Spark",
+    ax.text(.9, 1.1, "Analisis Data Trending YouTube Indonesia", fontsize=36, weight="bold", color=INK, va="top")
+    s.teks(.9, 2.0, "untuk Mengidentifikasi Faktor Penentu Popularitas Video Menggunakan Apache Spark",
            size=20, color=INK2, lebar=70)
-    ax.plot([.9, 5.5], [4.2, 4.2], color=BIRU, lw=4)
-    ax.text(.9, 4.55, "Presentasi Hasil Akhir", fontsize=17, color=INK, va="top", weight="bold")
-    ax.text(.9, 5.1, "Kelompok: Adam (ketua), Rouf, Rafi, Akmal, Iklimatul", fontsize=16, color=INK2, va="top")
-    ax.text(.9, 5.55, "Mata Kuliah Big Data (7ITA1)", fontsize=16, color=INK2, va="top")
+    ax.plot([.9, 5.5], [3.25, 3.25], color=BIRU, lw=4)
+    ax.text(.9, 3.55, "Presentasi Hasil Akhir · Mata Kuliah Big Data (7ITA1)", fontsize=17, color=INK, va="top",
+            weight="bold")
+    ax.text(.9, 4.2, "Kelompok:", fontsize=14, color=MUTED, va="top")
+    for i, (nama, nim) in enumerate(ANGGOTA):
+        y = 4.6 + i * .37
+        ax.text(.9, y, nama, fontsize=15, color=INK, va="top")
+        ax.text(5.6, y, nim, fontsize=15, color=INK2, va="top")
+    ax.text(.9, 6.65, "S1 Informatika · Fakultas Teknologi Informasi · Institut Teknologi dan Bisnis Widyagama Lumajang",
+            fontsize=13, color=INK2, va="top")
     s.simpan(pdf)
 
 
@@ -323,14 +332,9 @@ def s_kesimpulan(pdf):
 def s_penutup(pdf):
     s = Slide(None)
     s.ax.text(W / 2, 2.6, "Terima kasih", fontsize=48, weight="bold", color=INK, ha="center", va="center")
-    s.ax.text(W / 2, 3.6, "Demo dashboard & tanya jawab", fontsize=24, color=INK2, ha="center", va="center")
-    s.ax.add_patch(FancyBboxPatch((W / 2 - 3.4, 4.3), 6.8, .7, boxstyle="round,pad=0,rounding_size=.1",
-                                  fc="#22252b", ec="none"))
-    s.ax.text(W / 2, 4.65, "streamlit run dashboard/app.py", fontsize=16, color="white", ha="center", va="center",
-              family="monospace")
-    s.ax.text(W / 2, 5.5, "9 tab: Ringkasan · Kategori · Waktu · Durasi/judul/tag · Lama trending · Model · Pembanding 2022 · Tren 2022–2026 · Data",
-              fontsize=12.5, color=INK2, ha="center", va="center")
-    s.ax.text(W / 2, 6.2, "github.com/AbdurRouf05/trending-youtube-indonesia", fontsize=15, color=BIRU,
+    s.ax.text(W / 2, 3.6, "Sesi tanya jawab", fontsize=24, color=INK2, ha="center", va="center")
+    s.ax.text(W / 2, 5.0, "Kode, data, dashboard & laporan:", fontsize=14, color=INK2, ha="center", va="center")
+    s.ax.text(W / 2, 5.5, "github.com/AbdurRouf05/trending-youtube-indonesia", fontsize=16, color=BIRU,
               ha="center", va="center")
     s.simpan(pdf)
 
@@ -343,8 +347,8 @@ SLIDES = [s_judul, s_pertanyaan, s_alur, s_kategori, s_jam, s_durasi, s_cepat, s
 # ----------------------------------------------------------------- naskah
 NASKAH = [
     ("Judul", "±30 detik", [
-        "Assalamualaikum / selamat pagi, Bapak/Ibu dan teman-teman. Kami dari kelompok Adam, Rouf, Rafi, Akmal, dan "
-        "Iklimatul. Hari ini kami menyampaikan hasil akhir proyek Big Data kami: analisis video trending YouTube "
+        "Assalamualaikum / selamat pagi, Bapak/Ibu dan teman-teman. Kami dari kelompok Adam Paundra Mahmud "
+        "selaku ketua, Abd. Rouf, Ahmad Rafi Hidayattullah, Akmal Isyroqun Najah, dan Iklimatul Maulidia. Hari ini kami menyampaikan hasil akhir proyek Big Data kami: analisis video trending YouTube "
         "Indonesia menggunakan Apache Spark.",
     ]),
     ("Latar belakang & 5 pertanyaan", "±1 menit", [
@@ -435,9 +439,7 @@ NASKAH = [
         "Keterbatasan kami: data hanya diambil sekali sehari selama 28 hari, label populer bersifat relatif, dan "
         "daftar setelah 2025 tidak setara dengan halaman Trending lama.",
     ]),
-    ("Penutup & demo", "±2 menit", [
-        "Terakhir, kami tunjukkan dashboard-nya. [Buka dashboard: pilih kategori Musik di sidebar, buka tab Waktu "
-        "upload, lalu tab Model dan Tren 2022–2026.]",
+    ("Penutup", "±30 detik", [
         "Sekian dari kami. Kode, data, dan laporan ada di GitHub kami. Terima kasih, silakan kalau ada pertanyaan.",
     ]),
 ]
@@ -474,7 +476,7 @@ TANYA_JAWAB = [
 def buat_naskah():
     bp.NASKAH, bp.TANYA_JAWAB, bp.NASKAH_PDF = NASKAH, TANYA_JAWAB, NASKAH_PDF
     bp.buat_naskah("Naskah Presentasi Hasil Akhir",
-                   "Analisis Trending YouTube Indonesia · total ±13 menit termasuk demo. Teks dalam [kurung siku] adalah "
+                   "Analisis Trending YouTube Indonesia · total ±13 menit. Teks dalam [kurung siku] adalah "
                    "petunjuk, bukan untuk dibaca. Pahami poinnya lalu sampaikan dengan bahasa sendiri.")
 
 

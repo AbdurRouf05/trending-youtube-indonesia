@@ -6,7 +6,7 @@ Kartu #18: membuat laporan akhir (Word .docx) dari hasil di analisis/output/.
 Butuh: python-docx, pandas, matplotlib. Jalankan setelah preprocessing_eda.py, modeling.py,
 perbandingan_2022.py, dan tren_2022_2025.py supaya semua angka sama dengan hasil analisis terbaru.
 Hasil: laporan/Laporan_Akhir_Trending_YouTube_Indonesia.docx
-Setelah dibuka di Word: klik kanan Daftar Isi → Update Field, lalu lengkapi NIM / identitas kampus.
+Setelah dibuka di Word: klik kanan Daftar Isi → Update Field.
 """
 
 import os
@@ -31,11 +31,11 @@ HASIL = os.path.join(DIR, "Laporan_Akhir_Trending_YouTube_Indonesia.docx")
 GAMBAR = os.path.join(DIR, "gambar")
 
 ANGGOTA = [
-    ("Adam", "[NIM]", "Ketua; rumusan masalah (#04), interpretasi hasil (#17)"),
-    ("Abdur Rouf", "[NIM]", "API key, script & jadwal pengumpulan data, dataset pendukung, storage (#05–#09)"),
-    ("Rafi", "[NIM]", "Cleaning, feature engineering, EDA (#10–#12)"),
-    ("Akmal", "[NIM]", "Labeling, training & evaluasi model (#13–#15)"),
-    ("Iklimatul", "[NIM]", "Dashboard, laporan, slide (#16, #18, #19)"),
+    ("Adam Paundra Mahmud", "223140110", "Ketua; rumusan masalah (#04), interpretasi hasil (#17)"),
+    ("Abd. Rouf", "223140118", "API key, script & jadwal pengumpulan data, dataset pendukung, storage (#05–#09)"),
+    ("Ahmad Rafi Hidayattullah", "223140143", "Cleaning, feature engineering, EDA (#10–#12)"),
+    ("Akmal Isyroqun Najah", "223140101", "Labeling, training & evaluasi model (#13–#15)"),
+    ("Iklimatul Maulidia", "223140156", "Dashboard, laporan, slide (#16, #18, #19)"),
 ]
 BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September",
          "Oktober", "November", "Desember"]
@@ -346,7 +346,7 @@ def sampul(L):
         sel[0].width, sel[1].width = Cm(6), Cm(4)
     for _ in range(4):
         L.doc.add_paragraph()
-    L.p("[PROGRAM STUDI]\n[FAKULTAS]\n[NAMA UNIVERSITAS]\n2026", tebal=True, tengah=True)
+    L.p("PROGRAM STUDI S1 INFORMATIKA\nFAKULTAS TEKNOLOGI INFORMASI\nINSTITUT TEKNOLOGI DAN BISNIS WIDYAGAMA LUMAJANG\n2026", tebal=True, tengah=True)
 
 
 def abstrak(L):

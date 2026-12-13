@@ -2,13 +2,13 @@
 
 **Proyek:** Analisis Data Trending YouTube Indonesia untuk Mengidentifikasi Faktor Penentu Popularitas Video Menggunakan Apache Spark
 **Mata kuliah:** Big Data (7ITA1)
-**Sumber:** `Kanban_Trending_YouTube.pdf`
+**Sumber:** `kanban/Kanban_Trending_YouTube.pdf`
 
 ---
 
 ## 1. Ringkasan isi PDF
 
-PDF berisi Kanban Board dengan 20 sticky note yang dibagi per fase (warna):
+PDF berisi Kanban Board dengan 19 sticky note yang dibagi per fase (warna):
 
 | Warna | Fase | Kartu |
 |---|---|---|
@@ -16,14 +16,14 @@ PDF berisi Kanban Board dengan 20 sticky note yang dibagi per fase (warna):
 | Biru | Pengumpulan Data | #05–#09 |
 | Hijau | Preprocessing & EDA | #10–#12 |
 | Pink | Modeling & Evaluasi | #13–#15 |
-| Oranye | Visualisasi, Laporan & Presentasi | #16–#20 |
+| Oranye | Visualisasi, Laporan & Presentasi | #16–#19 |
 
 Posisi awal kartu:
 
 - **Done:** #01 Bentuk kelompok, #02 Pilih topik, #03 Tentukan judul
 - **Doing:** #04 Rumusan masalah, #05 Buat API key
 - **To Do:** #06 Script ambil data trending, #07 Jadwal ambil data harian, #08 Cari dataset pendukung
-- **Backlog:** #09–#20
+- **Backlog:** #09–#19
 
 Daftar lengkap kartu:
 
@@ -48,7 +48,6 @@ Daftar lengkap kartu:
 | 17 | Interpretasi hasil | Simpulkan faktor penentu popularitas video | Poin kesimpulan | Backlog |
 | 18 | Laporan akhir | Bab 1–5 + lampiran kode | File laporan | Backlog |
 | 19 | Slide presentasi | 10–12 slide | File slide | Backlog |
-| 20 | Latihan & demo | Gladi presentasi dan demo dashboard | Siap presentasi | Backlog |
 
 ---
 
@@ -290,8 +289,10 @@ Repo: <https://github.com/AbdurRouf05/trending-youtube-indonesia>. Struktur repo
 ├── .dockerignore
 ├── .gitignore
 ├── README.md
-├── Kanban_Trending_YouTube.pdf
-├── Panduan_Pengumpulan_Data.md
+├── dokumen/
+│   └── Panduan_Pengumpulan_Data.md
+├── kanban/
+│   └── Kanban_Trending_YouTube.pdf
 └── pengumpulan_data/
     ├── ambil_trending.py
     ├── jalankan_harian.bat

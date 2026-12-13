@@ -21,8 +21,8 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "analisis", "output")
 DIR = os.path.dirname(os.path.abspath(__file__))
-SLIDE_PDF = os.path.join(DIR, "Presentasi_Progres_10Nov2026.pdf")
-NASKAH_PDF = os.path.join(DIR, "Naskah_Presentasi_10Nov2026.pdf")
+SLIDE_PDF = os.path.join(DIR, "progres_10nov", "Presentasi_Progres_10Nov2026.pdf")
+NASKAH_PDF = os.path.join(DIR, "progres_10nov", "Naskah_Presentasi_10Nov2026.pdf")
 
 W, H = 13.33, 7.5
 BG = "#fcfcfb"
